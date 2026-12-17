@@ -8,6 +8,7 @@
 ## 파일
 - `index.html`: 화면, 스타일, 스크립트
 - `leather.webp`, `paper.webp`: 가죽과 종이 질감
+- `KyoboHandwriting2025lyb.woff2`: 교보문고 손글씨 2025 이유빈 글꼴. 아티팩트에만 올리고 이 저장소에는 넣지 않습니다(라이선스상 재배포 금지). 필요하면 눈누(noonnu.cc/font_page/1812)에서 받으세요.
 
 ## 저장 구조 (바꾸지 않음)
 - 짧은 기록: `data/users/{사용자ID}/lists/logs/{YYYY-MM-DD 또는 YYYY-MM}` → `items.{id}` = `{t, x, s, p, h, o, to, from}`

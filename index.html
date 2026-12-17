@@ -20,6 +20,8 @@
 [data-leather=green]{--leather:#2f4434;--thread:#c9c08d;--desk:light-dark(#6d5a48,#191512);--onl:#eef0dc}
 [data-leather=navy]{--leather:#22304c;--thread:#b4bfd2;--desk:light-dark(#75604b,#181411);--onl:#e6ebf5}
 [data-hand=pen]{--jot:'Nanum Pen Script',var(--ui);--long:'Nanum Pen Script',var(--ui);--k:1.36}
+@font-face{font-family:'KyoboHandwriting2025lyb';src:url(KyoboHandwriting2025lyb.woff2) format('woff2');font-display:swap}
+[data-hand=kyobo]{--jot:'KyoboHandwriting2025lyb',var(--ui);--long:'KyoboHandwriting2025lyb',var(--ui);--k:1.12}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;overflow:hidden;background:var(--desk);color:var(--ink);font:16px/1.55 var(--ui);word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
@@ -417,8 +419,8 @@ $('front').onclick=()=>cover(true);$('shut').onclick=()=>cover(false);
 /* 꾸미기 */
 const conf=()=>S.conf.get('main')||{},SK=[['tan','밤색'],['black','먹색'],['wine','와인'],['green','솔색'],['navy','남색']];
 function dress(){const c=conf();root.dataset.leather=c.leather||'tan';root.dataset.hand=c.hand||'type';$('ctitle').textContent=c.owner||'감사 불렛저널';$('cyear').textContent=new Date().getFullYear()}
-const radios=(box,name,list,get)=>box.replaceChildren(...list.map(([v,t],i)=>{const s=el('span',{className:name==='leather'?'hidebox':'',style:name==='hand'&&v==='pen'?"font:23px 'Nanum Pen Script'":null},t);if(name==='leather')s.dataset.leather=v;if(v==='tan')s.style.setProperty('--leather','#63351f');return el('label',null,el('input',{type:'radio',id:name+i,name,value:v,checked:get===v,onchange:()=>{save('conf','main',{[name]:v});dress();paint()}}),s)}));
-$('deco').onclick=()=>{const c=conf();$('owner').value=c.owner||'';radios($('sw1'),'leather',SK,c.leather||'tan');radios($('sw2'),'hand',[['type','활자'],['pen','손글씨']],c.hand||'type');radios($('sw3'),'start',[['cover','표지부터'],['today','바로 오늘로']],c.start||'cover');$('dlg').showModal()};
+const radios=(box,name,list,get)=>box.replaceChildren(...list.map(([v,t],i)=>{const s=el('span',{className:name==='leather'?'hidebox':'',style:name==='hand'&&v!=='type'?(v==='pen'?"font:23px 'Nanum Pen Script'":"font:19px 'KyoboHandwriting2025lyb'"):null},t);if(name==='leather')s.dataset.leather=v;if(v==='tan')s.style.setProperty('--leather','#63351f');return el('label',null,el('input',{type:'radio',id:name+i,name,value:v,checked:get===v,onchange:()=>{save('conf','main',{[name]:v});dress();paint()}}),s)}));
+$('deco').onclick=()=>{const c=conf();$('owner').value=c.owner||'';radios($('sw1'),'leather',SK,c.leather||'tan');radios($('sw2'),'hand',[['type','활자'],['pen','손글씨'],['kyobo','교보 손글씨']],c.hand||'type');radios($('sw3'),'start',[['cover','표지부터'],['today','바로 오늘로']],c.start||'cover');$('dlg').showModal()};
 $('owner').onchange=()=>{save('conf','main',{owner:$('owner').value.trim()});dress()};$('dx').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};$('key').append(...legend());
 const SY={0:'•',x:'x','>':'>','<':'<','-':'~'};
 $('exp').onclick=async()=>{const days=[...new Set([...S.logs.keys(),...S.thanks.keys()])].sort(),o=['# 감사 불렛저널'];
