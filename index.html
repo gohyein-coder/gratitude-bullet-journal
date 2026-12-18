@@ -40,8 +40,6 @@ button,input,textarea{font:inherit;color:inherit}button{background:none;border:0
 <symbol id="g-gt" viewBox="0 0 24 24"><path d="M8 6.300c2.600 1.900 5.600 3.800 8.500 5.500-2.700 1.800-5.500 3.700-8.200 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="g-lt" viewBox="0 0 24 24"><path d="M16 6.300c-2.600 1.900-5.600 3.800-8.500 5.500 2.700 1.800 5.500 3.700 8.200 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="g-heart" viewBox="0 0 24 24"><path d="M12 19.200C7.500 16 4.400 13 4.500 9.500 4.600 7 6.300 5.400 8.400 5.500c1.700.1 2.900 1 3.700 2.700.8-1.800 2.100-2.700 3.800-2.700 2.200 0 3.700 1.700 3.600 4.100C19.400 13 16.500 16.100 12 19.200z" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/></symbol>
-<symbol id="g-up" viewBox="0 0 24 24"><path d="M12 18.500V6M6.500 11.200 12 5.700l5.500 5.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol id="g-down" viewBox="0 0 24 24"><path d="M12 5.500V18M6.500 12.800 12 18.300l5.500-5.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="g-in" viewBox="0 0 24 24"><path d="M5 6h14M12 12h7M5 18h14M5 9l3.500 3L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="g-out" viewBox="0 0 24 24"><path d="M5 6h14M12 12h7M5 18h14M8.500 9 5 12l3.500 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="g-trash" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.800h5V7M6.800 7l.9 12.200h8.600l.9-12.200M10.200 10.500v5.500M13.800 10.500v5.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -396,11 +394,10 @@ function Log(idOf){
     const near=day10&&id>=T?addD(id,1):T;
     requestAnimationFrame(fit);
     const ib=(label,fn,ic,press)=>el('button',{type:'button',className:'bt ic',title:label,'aria-label':label,'aria-pressed':press==null?null:String(press),onclick:()=>{commit();fn()}},svg(ic));
-    const shift=d=>{const ids=items(id).map(x=>x.id),j=ids.indexOf(i.id),k=j+d;if(k>=0&&k<ids.length){ids.splice(j,1);ids.splice(k,0,i.id);order(id,ids,i.id)}};
     return el('div',{className:'ed'},el('div',{className:'hiw'},mir,ta),
       el('div',{className:'tools'},KEYS.map(k=>ib(KIND[k],()=>put(id,i.id,{t:k,s:k==='task'?i.s||0:0}),k,i.t===k)),ib('중요',()=>put(id,i.id,{p:!i.p}),'star',!!i.p),ib('감사한 순간',()=>put(id,i.id,{h:!i.h}),'heart',!!i.h),
         i.t==='task'&&ib(i.s==='-'?'다시 하기':'그만두기',()=>{openId=null;put(id,i.id,{s:i.s==='-'?0:'-'});ripple(id,i.id)},'drop',i.s==='-'),ib('지우기',()=>{const {id:k,...d}=i;openId=null;put(id,k,null);toast('지웠어요',()=>put(id,k,d))},'trash')),
-      el('div',{className:'tools'},ib('안으로 들이기',()=>shiftD(id,i.id,1),'in'),ib('밖으로 내기',()=>shiftD(id,i.id,-1),'out'),ib('위로',()=>shift(-1),'up'),ib('아래로',()=>shift(1),'down'),
+      el('div',{className:'tools'},ib('안으로 들이기',()=>shiftD(id,i.id,1),'in'),ib('밖으로 내기',()=>shiftD(id,i.id,-1),'out'),
         !i.s&&ib(near===T?'오늘로 옮기기':near===addD(T,1)?'내일로 옮기기':'다음 날로 옮기기',()=>{openId=null;move(id,i,near)},'gt'),!i.s&&ib('날짜 정해 옮기기',()=>{pick.hidden=!pick.hidden},'lt'),
         el('button',{type:'button',className:'bt go done',style:'margin-left:auto',onclick:()=>{commit();shut()}},'완료')),pick)}
   return{ul,form,update(){const id=idOf(),list=items(id),seen=new Set();if(drag&&drag.on&&ul.contains(drag.li))return list;
