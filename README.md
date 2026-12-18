@@ -11,7 +11,7 @@
 - `KyoboHandwriting2025lyb.woff2`: 교보문고 손글씨 2025 이유빈 글꼴. 아티팩트에만 올리고 이 저장소에는 넣지 않습니다(라이선스상 재배포 금지). 필요하면 눈누(noonnu.cc/font_page/1812)에서 받으세요.
 
 ## 저장 구조 (바꾸지 않음)
-- 짧은 기록: `data/users/{사용자ID}/lists/logs/{YYYY-MM-DD 또는 YYYY-MM}` → `items.{id}` = `{t, x, s, p, h, o, to, from}`
+- 짧은 기록: `data/users/{사용자ID}/lists/logs/{YYYY-MM-DD 또는 YYYY-MM}` → `items.{id}` = `{t, x, s, p, h, o, to, from, d}` (`d`는 층위 0~2, 없으면 0. `x`와 감사일기 `body` 안의 `==글==`은 형광펜)
 - 감사일기: `data/users/{사용자ID}/lists/thanks/{YYYY-MM-DD}` → `{title, body, at}`
 - 설정: `data/users/{사용자ID}/settings` → `{leather, hand, start, owner}`
 - 선언된 기능: `db`, `user`, `downloads`, `ui`

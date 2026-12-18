@@ -144,7 +144,9 @@ h3{font-size:17px;font-weight:700;margin:26px 0 6px}h3:first-child{margin-top:0}
 .lk{min-height:44px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--dot);text-underline-offset:5px;text-align:left}.lk:hover{text-decoration-color:currentColor}
 /* 짧은 기록 */
 .log li{display:grid;grid-template-columns:18px 34px minmax(0,1fr) 40px;align-items:start;font-family:var(--jot);font-size:calc(17px*var(--k));line-height:calc(26px + (var(--k) - 1)*6px)}
-.log li{position:relative}.log .x,.log .g,.log .h{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.log li{position:relative;padding-left:calc(var(--d,0)*26px)}
+.log li[data-d='1']{--d:1}.log li[data-d='2']{--d:2}.log li[data-d='1']::before,.log li[data-d='2']::before{content:"";position:absolute;left:calc(var(--d)*26px - 8px);top:7px;bottom:7px;width:1.5px;border-radius:1px;background:var(--rule)}
+.log li.drag[data-n]::after{content:attr(data-n);position:absolute;right:46px;top:8px;padding:0 7px;border-radius:9px;font:13px/20px var(--ui);background:var(--wash);color:var(--soft)}.log .x,.log .g,.log .h{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .log li.drag{z-index:5;background:var(--paper);border-radius:8px;box-shadow:0 8px 20px rgb(0 0 0/.28);cursor:grabbing}.dragging,.dragging *{cursor:grabbing!important}
 .log .p{color:var(--red);height:36px;display:grid;place-items:center}.log .p svg{width:18px;height:18px}
 .log .g,.log .h{width:100%;height:36px;display:grid;place-items:center;border-radius:8px}.log .g svg{width:25px;height:25px;overflow:visible}.log .h svg{width:21px;height:21px;color:var(--dot);fill:none}.log .h[aria-pressed=true] svg{color:var(--red);fill:var(--red)}.log .g:hover,.log .h:hover{background:var(--wash)}
@@ -283,7 +285,7 @@ async function connect(){
 
 /* 기록 다루기. s: 0 열림, x 완료, > 옮김, < 예정, - 그만둠 */
 const KIND={task:'할 일',event:'일정',note:'메모'},KEYS=['task','event','note'];
-const items=id=>{const m=(S.logs.get(id)||{}).items||{};return Object.keys(m).filter(k=>isO(m[k])).map(k=>({id:k,...m[k]})).sort((a,b)=>(a.o||0)-(b.o||0))};
+const items=id=>{const m=(S.logs.get(id)||{}).items||{};let pd=-1;return Object.keys(m).filter(k=>isO(m[k])).map(k=>({id:k,...m[k]})).sort((a,b)=>(a.o||0)-(b.o||0)).map(i=>(i.dd=pd=Math.max(0,Math.min(2,i.d|0,pd+1)),i))};
 const put=(id,it,patch)=>{save('logs',id,{items:{[it]:patch}});paint()};
 const open=i=>i.t==='task'&&!i.s;
 let undo=null,tt;
@@ -317,22 +319,43 @@ function move(from,it,to,quiet){const {id,...d}=it,k=addItem(to,d.t,d.x,{p:!!d.p
 function mark(i,just){const n=i.s==='x'?svg(i.t,...CROSS):i.s==='>'?svg('gt'):i.s==='<'?svg('lt'):svg(i.t);if(just)n.classList.add('just');return n}
 
 let openId=null,justId=null;
-/* 순서 바꾸기: 옮긴 항목의 o만 앞뒤 사이 값으로 고친다 */
-function order(id,ids,key){const m=new Map(items(id).map(i=>[i.id,i]));ids=ids.filter(k=>m.has(k));const j=ids.indexOf(key);
-  if(j<0||items(id).map(i=>i.id).join()===ids.join())return;const o=k=>m.get(k).o||0,p=ids[j-1],n=ids[j+1];let v=null;
-  if(p&&n){if(o(n)-o(p)>.001)v=(o(p)+o(n))/2}else if(n)v=o(n)-1000;else if(p)v=o(p)+1000;
-  if(v!=null)save('logs',id,{items:{[key]:{o:v}}});else{const patch={};ids.forEach((k,x)=>patch[k]={o:(x+1)*1000});save('logs',id,{items:patch})}paint()}
-/* 끌어서 옮기기: 마우스는 끌면 바로, 손가락은 꾹 누른 뒤 */
+/* 순서와 층위: o는 순서, d는 층위(0~2). 바뀐 것만 저장한다 */
+function arrange(id,ids,dep){const cur=items(id),m=new Map(cur.map(i=>[i.id,i]));ids=ids.filter(k=>m.has(k));for(const i of cur)if(!ids.includes(i.id))ids.push(i.id);
+  const patch={};let any=false,same=cur.map(i=>i.id).join()===ids.join();
+  if(!same)ids.forEach((k,x)=>{patch[k]={o:(x+1)*1000};any=true});
+  for(const k in dep||{})if(m.has(k)&&(m.get(k).d|0)!==dep[k]){patch[k]={...patch[k],d:dep[k]};any=true}
+  if(any)save('logs',id,{items:patch});paint()}
+function order(id,ids,key){arrange(id,ids)}
+/* 한 항목과 그 아래 하위 항목들 */
+const subtree=(list,j)=>{const o=[list[j]];for(let q=j+1;q<list.length&&list[q].dd>list[j].dd;q++)o.push(list[q]);return o};
+function shiftD(id,key,delta){const list=items(id),j=list.findIndex(x=>x.id===key);if(j<0)return;const t=subtree(list,j),me=list[j];
+  const max=j?Math.min(2,list[j-1].dd+1):0,deep=Math.max(...t.map(x=>x.dd-me.dd)),nd=Math.max(0,Math.min(max,2-deep,me.dd+delta));if(nd===me.dd)return;
+  const dep={};t.forEach(x=>dep[x.id]=x.dd+nd-me.dd);arrange(id,list.map(x=>x.id),dep)}
+/* 하위 할 일을 다 하면 위 할 일도 체크, 하나라도 다시 열면 위 할 일도 다시 연다 */
+function ripple(id,key){let list=items(id),k=key;
+  for(let guard=0;guard<3;guard++){const j=list.findIndex(x=>x.id===k);if(j<0)return;let p=-1;for(let q=j-1;q>=0;q--)if(list[q].dd<list[j].dd){p=q;break}
+    if(p<0)return;const par=list[p];if(par.t!=='task')return;
+    const kids=subtree(list,p).slice(1).filter(x=>x.dd===par.dd+1&&x.t==='task'&&(!x.s||x.s==='x'));if(!kids.length)return;
+    const all=kids.every(x=>x.s==='x');if(all&&!par.s)save('logs',id,{items:{[par.id]:{s:'x',to:''}}});else if(!all&&par.s==='x')save('logs',id,{items:{[par.id]:{s:0}}});else return;
+    list=items(id);k=par.id}paint()}
+/* 끌어서 옮기기: 마우스는 끌면 바로, 손가락은 꾹 누른 뒤. 옆으로 밀면 층위가 바뀐다 */
 let drag=null;
-function dragBegin(st){st.on=true;st.grab=st.y0-st.li.getBoundingClientRect().top;st.li.classList.add('drag');document.body.classList.add('dragging');try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
-function dragMove(st,y){const li=st.li,ul=li.parentNode;li.style.transform='';const r=li.getBoundingClientRect(),mid=y-st.grab+r.height/2,pv=li.previousElementSibling,nx=li.nextElementSibling;
-  if(pv&&pv.dataset.id&&mid<pv.getBoundingClientRect().top+pv.offsetHeight/2)ul.insertBefore(li,pv);else if(nx&&nx.dataset.id&&mid>nx.getBoundingClientRect().top+nx.offsetHeight/2)ul.insertBefore(nx,li);
+const sib=(n,dir)=>{do n=dir<0?n.previousElementSibling:n.nextElementSibling;while(n&&(n.hidden||!n.dataset.id));return n};
+function dragBegin(st){st.on=true;const li=st.li;st.grab=st.y0-li.getBoundingClientRect().top;st.d0=st.nd=+li.dataset.d||0;st.kids=[];
+  for(let n=li.nextElementSibling;n&&n.dataset.id&&(+n.dataset.d||0)>st.d0;n=n.nextElementSibling)st.kids.push(n);
+  st.deep=Math.max(0,...st.kids.map(n=>(+n.dataset.d||0)-st.d0));st.kids.forEach(n=>n.hidden=true);if(st.kids.length)li.dataset.n='+'+st.kids.length;
+  li.classList.add('drag');document.body.classList.add('dragging');try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
+function dragMove(st,x,y){const li=st.li,ul=li.parentNode;li.style.transform='';const r=li.getBoundingClientRect(),mid=y-st.grab+r.height/2,pv=sib(li,-1),nx=sib(li,1);
+  if(pv&&mid<pv.getBoundingClientRect().top+pv.offsetHeight/2)ul.insertBefore(li,pv);else if(nx&&mid>nx.getBoundingClientRect().top+nx.offsetHeight/2)ul.insertBefore(li,nx.nextSibling);
+  const p2=sib(li,-1),max=p2?Math.min(2,(+p2.dataset.d||0)+1):0;st.nd=Math.max(0,Math.min(max,2-st.deep,st.d0+Math.round((x-st.x0)/32)));li.style.setProperty('--d',st.nd);
   li.style.transform='translateY('+(y-st.grab-li.getBoundingClientRect().top)+'px)';const pg=li.closest('.page');if(pg){const q=pg.getBoundingClientRect();if(y<q.top+48)pg.scrollTop-=10;else if(y>q.bottom-48)pg.scrollTop+=10}}
-function dragEnd(e,ok){const st=drag;if(!st||e.pointerId!==st.pid)return;clearTimeout(st.t);drag=null;if(!st.on)return;
-  st.li.classList.remove('drag');st.li.style.transform='';document.body.classList.remove('dragging');
+function dragEnd(e,ok){const st=drag;if(!st||e.pointerId!==st.pid)return;clearTimeout(st.t);drag=null;if(!st.on)return;const li=st.li;
+  li.classList.remove('drag');li.style.transform='';li.style.removeProperty('--d');delete li.dataset.n;st.kids.forEach(n=>n.hidden=false);document.body.classList.remove('dragging');
   const eat=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',eat,true);setTimeout(()=>removeEventListener('click',eat,true),80);
-  if(ok)order(st.id,[...st.li.parentNode.children].map(x=>x.dataset.id).filter(Boolean),st.key);paint()}
-addEventListener('pointermove',e=>{const st=drag;if(!st||e.pointerId!==st.pid)return;if(!st.on){if(Math.hypot(e.clientX-st.x0,e.clientY-st.y0)>6){if(st.touch){clearTimeout(st.t);drag=null}else dragBegin(st)}if(!st.on)return}dragMove(st,e.clientY)});
+  if(ok){const kid=new Set(st.kids.map(n=>n.dataset.id)),ids=[...li.parentNode.children].map(n=>n.dataset.id).filter(k=>k&&!kid.has(k));ids.splice(ids.indexOf(st.key)+1,0,...kid);
+    const dep={[st.key]:st.nd};st.kids.forEach(n=>dep[n.dataset.id]=(+n.dataset.d||0)+st.nd-st.d0);arrange(st.id,ids,dep)}
+  for(const n of li.parentNode.children)n.style.removeProperty('transform');paint()}
+addEventListener('pointermove',e=>{const st=drag;if(!st||e.pointerId!==st.pid)return;if(!st.on){if(Math.hypot(e.clientX-st.x0,e.clientY-st.y0)>6){if(st.touch){clearTimeout(st.t);drag=null}else dragBegin(st)}if(!st.on)return}dragMove(st,e.clientX,e.clientY)});
 addEventListener('pointerup',e=>dragEnd(e,true));addEventListener('pointercancel',e=>dragEnd(e,false));
 document.addEventListener('touchmove',e=>{if(drag&&drag.on)e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(drag)e.preventDefault()});
@@ -344,9 +367,9 @@ function Log(idOf){
   const face=()=>{g.replaceChildren(svg(kind));g.setAttribute('aria-label',KIND[kind]+', 눌러서 종류 바꾸기');g.title='종류 바꾸기';inp.placeholder=KIND[kind]+' 적기';inp.setAttribute('aria-label',KIND[kind]+' 적기')};face();
   const form=el('form',{className:'add',onsubmit:e=>{e.preventDefault();let x=inp.value.trim();if(!x)return;let p=false;if(/^[*!]\s*\S/.test(x)){p=true;x=x.replace(/^[*!]\s*/,'')}inp.value='';ok.hidden=true;addItem(idOf(),kind,x,{p});kind=base;face();inp.focus();form.scrollIntoView({block:'nearest'})}},g,inp,ok);
   function row(i,id){
-    const li=el('li',{className:(i.s&&i.s!==0?'off ':'')+(i.s==='-'?'drop':''),'data-id':i.id});
+    const li=el('li',{className:(i.s&&i.s!==0?'off ':'')+(i.s==='-'?'drop':''),'data-id':i.id,'data-d':i.dd});
     if(openId===i.id){li.append(editor(i,id));return li}
-    const next=()=>{if(i.t!=='task'){openId=i.id;paint();return}justId=i.s?null:i.id;put(id,i.id,{s:i.s?0:'x',to:''})};
+    const next=()=>{if(i.t!=='task'){openId=i.id;paint();return}justId=i.s?null:i.id;put(id,i.id,{s:i.s?0:'x',to:''});ripple(id,i.id)};
     const st={x:', 완료',0:'','>':', 옮김','<':', 예정됨','-':', 그만둠'}[i.s||0];
     li.append(el('span',{className:'p'},i.p&&svg('star')),el('button',{className:'g',onclick:next,title:i.t==='task'?(i.s?'다시 열기':'완료'):KIND[i.t],'aria-label':KIND[i.t]+st+(i.t==='task'?', 눌러서 완료 바꾸기':', 눌러서 고치기')},mark(i,justId===i.id)),
       el('button',{className:'x'+(i.s?' off':'')+(i.s==='-'?' drop':''),onclick:()=>{openId=i.id;now();const t=ul.querySelector('.ed textarea');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}},hlNodes(i.x),i.to&&(i.s==='>'||i.s==='<')?el('small',{className:'sub'},'  '+(i.to.length===7?mLabel(i.to):(+i.to.slice(5,7))+'/'+(+i.to.slice(8)))):null),
@@ -364,7 +387,7 @@ function Log(idOf){
     return el('div',{className:'ed'},el('div',{className:'hiw'},mir,ta),el('div',{className:'acts'},KEYS.map(k=>b(KIND[k],()=>put(id,i.id,{t:k,s:k==='task'?i.s||0:0}),i.t===k,k))),
       el('div',{className:'acts'},b('중요',()=>put(id,i.id,{p:!i.p}),!!i.p,'star'),b('감사',()=>put(id,i.id,{h:!i.h}),!!i.h,'heart'),
         !i.s&&b(near===T?'오늘로':near===addD(T,1)?'내일로':'다음 날로',()=>{openId=null;move(id,i,near)},null,'gt'),!i.s&&b('날짜 정해 옮기기',()=>{pick.hidden=!pick.hidden},null,'lt')),pick,
-      el('div',{className:'acts'},i.t==='task'&&b(i.s==='-'?'다시 하기':'그만두기',()=>{openId=null;put(id,i.id,{s:i.s==='-'?0:'-'})}),b('위로',()=>{const ids=items(id).map(x=>x.id),j=ids.indexOf(i.id);if(j>0){ids.splice(j,1);ids.splice(j-1,0,i.id);order(id,ids,i.id)}}),b('아래로',()=>{const ids=items(id).map(x=>x.id),j=ids.indexOf(i.id);if(j<ids.length-1){ids.splice(j,1);ids.splice(j+1,0,i.id);order(id,ids,i.id)}}),b('지우기',()=>{const {id:k,...d}=i;openId=null;put(id,k,null);toast('지웠어요',()=>put(id,k,d))}),el('button',{type:'button',className:'bt go',style:'margin-left:auto',onclick:()=>{commit();shut()}},'완료')))}
+      el('div',{className:'acts'},i.t==='task'&&b(i.s==='-'?'다시 하기':'그만두기',()=>{openId=null;put(id,i.id,{s:i.s==='-'?0:'-'});ripple(id,i.id)}),b('안으로',()=>shiftD(id,i.id,1),null,'gt'),b('밖으로',()=>shiftD(id,i.id,-1),null,'lt'),b('위로',()=>{const ids=items(id).map(x=>x.id),j=ids.indexOf(i.id);if(j>0){ids.splice(j,1);ids.splice(j-1,0,i.id);order(id,ids,i.id)}}),b('아래로',()=>{const ids=items(id).map(x=>x.id),j=ids.indexOf(i.id);if(j<ids.length-1){ids.splice(j,1);ids.splice(j+1,0,i.id);order(id,ids,i.id)}}),b('지우기',()=>{const {id:k,...d}=i;openId=null;put(id,k,null);toast('지웠어요',()=>put(id,k,d))}),el('button',{type:'button',className:'bt go',style:'margin-left:auto',onclick:()=>{commit();shut()}},'완료')))}
   return{ul,form,update(){const id=idOf(),list=items(id),seen=new Set();if(drag&&drag.on&&ul.contains(drag.li))return list;
     list.forEach((i,n)=>{seen.add(i.id);const sig=id+(openId===i.id)+JSON.stringify({...i,x:openId===i.id?'':i.x});let r=rows.get(i.id);
       if(!r||r.sig!==sig){const li=row(i,id),f=r&&r.li.contains(document.activeElement)&&document.activeElement.className;if(r&&r.li.parentNode===ul)r.li.replaceWith(li);if(f){const q=li.getElementsByClassName(f.split(' ')[0])[0];q&&q.focus({preventScroll:true})}rows.set(i.id,r={sig,li})}
@@ -478,7 +501,7 @@ $('deco').onclick=()=>{const c=conf();$('owner').value=c.owner||'';radios($('sw1
 $('owner').onchange=()=>{save('conf','main',{owner:$('owner').value.trim()});dress()};$('dx').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};$('key').append(...legend());
 const SY={0:'•',x:'x','>':'>','<':'<','-':'~'};
 $('exp').onclick=async()=>{const days=[...new Set([...S.logs.keys(),...S.thanks.keys()])].sort(),o=['# 감사 불렛저널'];
-  for(const k of days){const l=items(k),t=S.thanks.get(k)||{};if(!l.length&&!(t.title||t.body))continue;o.push('','## '+(k.length===7?mLabel(k):k+' '+wd(k)+'요일'),'');l.forEach(i=>o.push('- '+(i.t==='task'?SY[i.s||0]:i.t==='event'?'○':'–')+' '+(i.p?'* ':'')+i.x+(i.h?' ♡':'')));if(t.title||t.body)o.push('','### 감사 일기'+(t.title?': '+t.title:''),'',t.body||'')}
+  for(const k of days){const l=items(k),t=S.thanks.get(k)||{};if(!l.length&&!(t.title||t.body))continue;o.push('','## '+(k.length===7?mLabel(k):k+' '+wd(k)+'요일'),'');l.forEach(i=>o.push('  '.repeat(i.dd)+'- '+(i.t==='task'?SY[i.s||0]:i.t==='event'?'○':'–')+' '+(i.p?'* ':'')+i.x+(i.h?' ♡':'')));if(t.title||t.body)o.push('','### 감사 일기'+(t.title?': '+t.title:''),'',t.body||'')}
   if(o.length===1){toast('아직 내려받을 기록이 없어요');return}
   const txt=o.join('\n');let dl=null;try{dl=await window.claude.use('downloads')}catch{}
   try{if(!dl)throw{code:'unavailable'};await dl.save({filename:'감사 불렛저널 '+today()+'.md',data:txt});$('dlg').close();toast('전체 기록을 내려받았어요')}
