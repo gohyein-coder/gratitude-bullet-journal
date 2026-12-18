@@ -163,7 +163,7 @@ h3{font-size:17px;font-weight:700;margin:26px 0 6px}h3:first-child{margin-top:0}
 .add{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;min-height:40px}
 .add .g{height:38px;display:grid;place-items:center;border-radius:8px;margin-left:14px}.add .g svg{width:25px;height:25px;color:var(--soft)}.add .g:hover{background:var(--wash)}
 .add input{height:38px;border:0;background:none;padding:0 4px;font:calc(17px*var(--k)) var(--jot);outline:0;border-bottom:1.500px solid var(--dot);border-radius:0}.add input:focus{border-color:var(--ink)}.add input::placeholder{color:var(--soft);opacity:1}
-.add .ok{margin-left:8px}
+.add .ok{margin-left:8px}.add{opacity:.3;transition:opacity .2s}.add:focus-within,.add:has(input:not(:placeholder-shown)){opacity:1}
 .left{background:var(--wash);border-radius:10px;padding:4px 12px;margin-bottom:12px}.left>.row{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}.left li{display:flex;align-items:center;gap:8px;padding:3px 0}.left li span{flex:1}.left small{display:block;color:var(--soft);font-size:14px}
 .key{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:4px 10px;color:var(--soft);font-size:15px}.key li{display:flex;align-items:center;gap:7px}.key svg{width:22px;height:22px;color:var(--ink);fill:none;flex:none}.key .r svg{color:var(--red)}
 /* 긴 감사일기 */
