@@ -145,7 +145,7 @@ h3{font-size:17px;font-weight:700;margin:26px 0 6px}h3:first-child{margin-top:0}
 /* 짧은 기록 */
 .log li{display:grid;grid-template-columns:18px 34px minmax(0,1fr) 40px;align-items:start;font-family:var(--jot);font-size:calc(17px*var(--k));line-height:calc(26px + (var(--k) - 1)*6px)}
 .log li{position:relative;padding-left:calc(var(--d,0)*26px)}
-.log li[data-d='1']{--d:1}.log li[data-d='2']{--d:2}.log li[data-d='1']::before,.log li[data-d='2']::before{content:"";position:absolute;left:calc(var(--d)*26px - 8px);top:7px;bottom:7px;width:1.5px;border-radius:1px;background:var(--rule)}
+.log li[data-d='1']{--d:1}.log li[data-d='2']{--d:2}
 .log li.drag[data-n]::after{content:attr(data-n);position:absolute;right:46px;top:8px;padding:0 7px;border-radius:9px;font:13px/20px var(--ui);background:var(--wash);color:var(--soft)}.log .x,.log .g,.log .h{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .log li.drag{z-index:5;background:var(--paper);border-radius:8px;box-shadow:0 8px 20px rgb(0 0 0/.28);cursor:grabbing}.dragging,.dragging *{cursor:grabbing!important}
 .log .p{color:var(--red);height:36px;display:grid;place-items:center}.log .p svg{width:18px;height:18px}
@@ -344,24 +344,28 @@ const sib=(n,dir)=>{do n=dir<0?n.previousElementSibling:n.nextElementSibling;whi
 function dragBegin(st){st.on=true;const li=st.li;st.grab=st.y0-li.getBoundingClientRect().top;st.d0=st.nd=+li.dataset.d||0;st.kids=[];
   for(let n=li.nextElementSibling;n&&n.dataset.id&&(+n.dataset.d||0)>st.d0;n=n.nextElementSibling)st.kids.push(n);
   st.deep=Math.max(0,...st.kids.map(n=>(+n.dataset.d||0)-st.d0));st.kids.forEach(n=>n.hidden=true);if(st.kids.length)li.dataset.n='+'+st.kids.length;
-  li.classList.add('drag');document.body.classList.add('dragging');try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
+  li.classList.add('drag');document.body.classList.add('dragging');try{li.parentNode.setPointerCapture(st.pid)}catch{}try{navigator.vibrate&&navigator.vibrate(12)}catch{}}
 function dragMove(st,x,y){const li=st.li,ul=li.parentNode;li.style.transform='';const r=li.getBoundingClientRect(),mid=y-st.grab+r.height/2,pv=sib(li,-1),nx=sib(li,1);
   if(pv&&mid<pv.getBoundingClientRect().top+pv.offsetHeight/2)ul.insertBefore(li,pv);else if(nx&&mid>nx.getBoundingClientRect().top+nx.offsetHeight/2)ul.insertBefore(li,nx.nextSibling);
   const p2=sib(li,-1),max=p2?Math.min(2,(+p2.dataset.d||0)+1):0;st.nd=Math.max(0,Math.min(max,2-st.deep,st.d0+Math.round((x-st.x0)/32)));li.style.setProperty('--d',st.nd);
   li.style.transform='translateY('+(y-st.grab-li.getBoundingClientRect().top)+'px)';const pg=li.closest('.page');if(pg){const q=pg.getBoundingClientRect();if(y<q.top+48)pg.scrollTop-=10;else if(y>q.bottom-48)pg.scrollTop+=10}}
+function dragClean(st){const li=st.li;li.classList.remove('drag');li.style.transform='';li.style.removeProperty('--d');delete li.dataset.n;(st.kids||[]).forEach(n=>n.hidden=false);document.body.classList.remove('dragging');try{li.parentNode&&li.parentNode.releasePointerCapture(st.pid)}catch{}}
+function dragReset(){const st=drag;drag=null;if(!st)return;clearTimeout(st.t);if(st.on){dragClean(st);paint()}}
 function dragEnd(e,ok){const st=drag;if(!st||e.pointerId!==st.pid)return;clearTimeout(st.t);drag=null;if(!st.on)return;const li=st.li;
-  li.classList.remove('drag');li.style.transform='';li.style.removeProperty('--d');delete li.dataset.n;st.kids.forEach(n=>n.hidden=false);document.body.classList.remove('dragging');
+  dragClean(st);if(!li.isConnected)ok=false;
   const eat=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',eat,true);setTimeout(()=>removeEventListener('click',eat,true),80);
   if(ok){const kid=new Set(st.kids.map(n=>n.dataset.id)),ids=[...li.parentNode.children].map(n=>n.dataset.id).filter(k=>k&&!kid.has(k));ids.splice(ids.indexOf(st.key)+1,0,...kid);
     const dep={[st.key]:st.nd};st.kids.forEach(n=>dep[n.dataset.id]=(+n.dataset.d||0)+st.nd-st.d0);arrange(st.id,ids,dep)}
-  for(const n of li.parentNode.children)n.style.removeProperty('transform');paint()}
+  if(li.parentNode)for(const n of li.parentNode.children)n.style.removeProperty('transform');paint()}
 addEventListener('pointermove',e=>{const st=drag;if(!st||e.pointerId!==st.pid)return;if(!st.on){if(Math.hypot(e.clientX-st.x0,e.clientY-st.y0)>6){if(st.touch){clearTimeout(st.t);drag=null}else dragBegin(st)}if(!st.on)return}dragMove(st,e.clientX,e.clientY)});
 addEventListener('pointerup',e=>dragEnd(e,true));addEventListener('pointercancel',e=>dragEnd(e,false));
-document.addEventListener('touchmove',e=>{if(drag&&drag.on)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(drag&&drag.on){if(drag.li.isConnected)e.preventDefault();else dragReset()}},{passive:false});
+for(const n of ['blur','pagehide'])addEventListener(n,dragReset);document.addEventListener('visibilitychange',()=>{if(document.hidden)dragReset()});
+document.addEventListener('pointerdown',e=>{if(drag&&e.pointerId!==drag.pid)dragReset()},true);
 document.addEventListener('contextmenu',e=>{if(drag)e.preventDefault()});
 function Log(idOf){
-  const ul=el('ul',{className:'log',onpointerdown:e=>{const li=e.target.closest('li');if(!li||!li.dataset.id||e.target.closest('.ed')||e.button>0||drag)return;
-    const st=drag={li,id:idOf(),key:li.dataset.id,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:false,touch:e.pointerType!=='mouse'};if(st.touch)st.t=setTimeout(()=>{if(drag===st)dragBegin(st)},380)}}),rows=new Map();let kind='task',base='task';
+  const ul=el('ul',{className:'log',onpointerdown:e=>{const li=e.target.closest('li');if(drag)dragReset();if(!li||!li.dataset.id||e.target.closest('.ed')||e.button>0)return;
+    const st=drag={li,id:idOf(),key:li.dataset.id,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:false,touch:e.pointerType!=='mouse'};if(st.touch)st.t=setTimeout(()=>{if(drag===st){if(st.li.isConnected)dragBegin(st);else drag=null}},380)}}),rows=new Map();let kind='task',base='task';
   const inp=el('input',{id:'in-'+uid8(),autocomplete:'off',enterKeyHint:'done',maxLength:500,oninput:()=>{const m=inp.value.match(/^([-–.•oO○])\s+(?=\S)/);if(m){kind='-–'.includes(m[1])?'note':'.•'.includes(m[1])?'task':'event';inp.value=inp.value.slice(m[0].length);face()}ok.hidden=!inp.value.trim()}});
   const g=el('button',{type:'button',className:'g',onclick:()=>{kind=base=KEYS[(KEYS.indexOf(kind)+1)%3];face();inp.focus()}}),ok=el('button',{className:'bt go ok',hidden:true},'적기');
   const face=()=>{g.replaceChildren(svg(kind));g.setAttribute('aria-label',KIND[kind]+', 눌러서 종류 바꾸기');g.title='종류 바꾸기';inp.placeholder=KIND[kind]+' 적기';inp.setAttribute('aria-label',KIND[kind]+' 적기')};face();
