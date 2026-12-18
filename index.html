@@ -40,6 +40,12 @@ button,input,textarea{font:inherit;color:inherit}button{background:none;border:0
 <symbol id="g-gt" viewBox="0 0 24 24"><path d="M8 6.300c2.600 1.900 5.600 3.800 8.500 5.500-2.700 1.800-5.500 3.700-8.200 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="g-lt" viewBox="0 0 24 24"><path d="M16 6.300c-2.600 1.900-5.600 3.800-8.500 5.500 2.700 1.800 5.500 3.700 8.200 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="g-heart" viewBox="0 0 24 24"><path d="M12 19.200C7.500 16 4.400 13 4.500 9.500 4.600 7 6.300 5.400 8.400 5.500c1.700.1 2.900 1 3.700 2.700.8-1.800 2.100-2.700 3.800-2.700 2.200 0 3.700 1.700 3.600 4.100C19.400 13 16.500 16.100 12 19.200z" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/></symbol>
+<symbol id="g-up" viewBox="0 0 24 24"><path d="M12 18.500V6M6.500 11.200 12 5.700l5.500 5.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-down" viewBox="0 0 24 24"><path d="M12 5.500V18M6.500 12.800 12 18.300l5.500-5.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-in" viewBox="0 0 24 24"><path d="M5 6h14M12 12h7M5 18h14M5 9l3.500 3L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-out" viewBox="0 0 24 24"><path d="M5 6h14M12 12h7M5 18h14M8.500 9 5 12l3.500 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-trash" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.800h5V7M6.800 7l.9 12.200h8.600l.9-12.200M10.200 10.500v5.500M13.800 10.500v5.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-drop" viewBox="0 0 24 24"><path d="M15.800 7.200c-.6-1.400-2-2.100-3.800-2.100-2.200 0-3.700 1.200-3.700 2.900 0 1.300.9 2.100 2.300 2.600M8 16.600c.6 1.500 2.100 2.300 4 2.300 2.300 0 3.900-1.200 3.900-3 0-.9-.4-1.600-1.100-2.100M4.500 12.300h15" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></symbol>
 <symbol id="g-star" viewBox="0 0 24 24"><path d="M12 5v14M6 8.300l12 7.400M18 8.300 6 15.700" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
 </defs></svg>
 
@@ -135,7 +141,7 @@ button,input,textarea{font:inherit;color:inherit}button{background:none;border:0
 .hd .w{flex:1;line-height:1.350;padding-bottom:3px}.hd .w b{display:block;font-size:19px;font-weight:700}.hd .w span{color:var(--soft);font-size:15px}
 .hd.dt{align-items:center;min-height:48px;margin-bottom:12px;gap:8px}.dt .n{font:700 clamp(21px,6vw,26px)/1.2 'Gowun Batang',serif;letter-spacing:-.01em;white-space:nowrap}
 .dt .w{display:flex;align-items:baseline;gap:6px;padding:4px 0 0;white-space:nowrap}.dt .w b{display:inline;font-size:16px}.dt .w span{font-size:14px}.dt .nav button{min-width:38px}.dt .nav .td{padding:0 8px}
-.hd h2{font:700 32px/1.1 'Gowun Batang',serif;flex:1;padding-bottom:6px}
+.hd h2{font:700 clamp(21px,6vw,26px)/1.2 'Gowun Batang',serif;flex:1;padding-bottom:4px}
 .hd .st{color:var(--soft);font-size:14px;padding-bottom:7px;text-align:right}
 .nav{display:flex;align-items:center}.nav button{min-width:44px;height:44px;display:grid;place-items:center;border-radius:50%}.nav button:hover{background:var(--wash)}.nav svg{width:24px;height:24px}.nav .td{padding:0 10px;border-radius:9px;color:var(--red);font-weight:700}
 .red{color:var(--red)}
@@ -159,6 +165,7 @@ h3{font-size:17px;font-weight:700;margin:26px 0 6px}h3:first-child{margin-top:0}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .bt{min-height:40px;padding:0 13px;border-radius:9px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--dot);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.bt svg{width:19px;height:19px;fill:none}.bt[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}.bt:hover{box-shadow:inset 0 0 0 1.500px var(--ink)}
 .bt.go{background:var(--ink);color:var(--paper)}
+.tools{display:flex;gap:5px;margin-top:8px}.tools .bt{min-height:0;height:38px}.bt.ic{flex:1 1 0;min-width:0;max-width:48px;padding:0;justify-content:center}.bt.ic svg{width:20px;height:20px;flex:none}.tools .done{flex:none;padding:0 12px}
 .acts input{min-height:40px;border:0;border-radius:9px;padding:0 10px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--dot)}
 .add{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;min-height:40px}
 .add .g{height:38px;display:grid;place-items:center;border-radius:8px;margin-left:14px}.add .g svg{width:25px;height:25px;color:var(--soft)}.add .g:hover{background:var(--wash)}
@@ -388,10 +395,14 @@ function Log(idOf){
     const dt=el('input',{id:'dt-'+i.id,type:'date',value:addD(T,1),'aria-label':'옮길 날짜'}),pick=el('div',{className:'acts',hidden:true},dt,el('button',{type:'button',className:'bt go',onclick:()=>{if(!dt.value||dt.value===id)return;commit();openId=null;move(id,i,dt.value)}},'이 날짜로 옮기기'));
     const near=day10&&id>=T?addD(id,1):T;
     requestAnimationFrame(fit);
-    return el('div',{className:'ed'},el('div',{className:'hiw'},mir,ta),el('div',{className:'acts'},KEYS.map(k=>b(KIND[k],()=>put(id,i.id,{t:k,s:k==='task'?i.s||0:0}),i.t===k,k))),
-      el('div',{className:'acts'},b('중요',()=>put(id,i.id,{p:!i.p}),!!i.p,'star'),b('감사',()=>put(id,i.id,{h:!i.h}),!!i.h,'heart'),
-        !i.s&&b(near===T?'오늘로':near===addD(T,1)?'내일로':'다음 날로',()=>{openId=null;move(id,i,near)},null,'gt'),!i.s&&b('날짜 정해 옮기기',()=>{pick.hidden=!pick.hidden},null,'lt')),pick,
-      el('div',{className:'acts'},i.t==='task'&&b(i.s==='-'?'다시 하기':'그만두기',()=>{openId=null;put(id,i.id,{s:i.s==='-'?0:'-'});ripple(id,i.id)}),b('안으로',()=>shiftD(id,i.id,1),null,'gt'),b('밖으로',()=>shiftD(id,i.id,-1),null,'lt'),b('위로',()=>{const ids=items(id).map(x=>x.id),j=ids.indexOf(i.id);if(j>0){ids.splice(j,1);ids.splice(j-1,0,i.id);order(id,ids,i.id)}}),b('아래로',()=>{const ids=items(id).map(x=>x.id),j=ids.indexOf(i.id);if(j<ids.length-1){ids.splice(j,1);ids.splice(j+1,0,i.id);order(id,ids,i.id)}}),b('지우기',()=>{const {id:k,...d}=i;openId=null;put(id,k,null);toast('지웠어요',()=>put(id,k,d))}),el('button',{type:'button',className:'bt go',style:'margin-left:auto',onclick:()=>{commit();shut()}},'완료')))}
+    const ib=(label,fn,ic,press)=>el('button',{type:'button',className:'bt ic',title:label,'aria-label':label,'aria-pressed':press==null?null:String(press),onclick:()=>{commit();fn()}},svg(ic));
+    const shift=d=>{const ids=items(id).map(x=>x.id),j=ids.indexOf(i.id),k=j+d;if(k>=0&&k<ids.length){ids.splice(j,1);ids.splice(k,0,i.id);order(id,ids,i.id)}};
+    return el('div',{className:'ed'},el('div',{className:'hiw'},mir,ta),
+      el('div',{className:'tools'},KEYS.map(k=>ib(KIND[k],()=>put(id,i.id,{t:k,s:k==='task'?i.s||0:0}),k,i.t===k)),ib('중요',()=>put(id,i.id,{p:!i.p}),'star',!!i.p),ib('감사한 순간',()=>put(id,i.id,{h:!i.h}),'heart',!!i.h),
+        i.t==='task'&&ib(i.s==='-'?'다시 하기':'그만두기',()=>{openId=null;put(id,i.id,{s:i.s==='-'?0:'-'});ripple(id,i.id)},'drop',i.s==='-'),ib('지우기',()=>{const {id:k,...d}=i;openId=null;put(id,k,null);toast('지웠어요',()=>put(id,k,d))},'trash')),
+      el('div',{className:'tools'},ib('안으로 들이기',()=>shiftD(id,i.id,1),'in'),ib('밖으로 내기',()=>shiftD(id,i.id,-1),'out'),ib('위로',()=>shift(-1),'up'),ib('아래로',()=>shift(1),'down'),
+        !i.s&&ib(near===T?'오늘로 옮기기':near===addD(T,1)?'내일로 옮기기':'다음 날로 옮기기',()=>{openId=null;move(id,i,near)},'gt'),!i.s&&ib('날짜 정해 옮기기',()=>{pick.hidden=!pick.hidden},'lt'),
+        el('button',{type:'button',className:'bt go done',style:'margin-left:auto',onclick:()=>{commit();shut()}},'완료')),pick)}
   return{ul,form,update(){const id=idOf(),list=items(id),seen=new Set();if(drag&&drag.on&&ul.contains(drag.li))return list;
     list.forEach((i,n)=>{seen.add(i.id);const sig=id+(openId===i.id)+JSON.stringify({...i,x:openId===i.id?'':i.x});let r=rows.get(i.id);
       if(!r||r.sig!==sig){const li=row(i,id),f=r&&r.li.contains(document.activeElement)&&document.activeElement.className;if(r&&r.li.parentNode===ul)r.li.replaceWith(li);if(f){const q=li.getElementsByClassName(f.split(' ')[0])[0];q&&q.focus({preventScroll:true})}rows.set(i.id,r={sig,li})}
