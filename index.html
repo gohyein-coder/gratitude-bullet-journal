@@ -147,14 +147,14 @@ h3{font-size:17px;font-weight:700;margin:26px 0 6px}h3:first-child{margin-top:0}
 .sub{color:var(--soft);font-size:15px}
 .lk{min-height:44px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--dot);text-underline-offset:5px;text-align:left}.lk:hover{text-decoration-color:currentColor}
 /* 짧은 기록 */
-.log li{display:grid;grid-template-columns:18px 34px minmax(0,1fr) 40px;align-items:start;font-family:var(--jot);font-size:calc(17px*var(--k));line-height:calc(26px + (var(--k) - 1)*6px)}
+.log li{display:grid;grid-template-columns:18px 34px minmax(0,1fr) 40px;align-items:start;font-family:var(--jot);font-size:calc(17px*var(--k)*var(--z,1));line-height:calc((26px + (var(--k) - 1)*6px)*var(--z,1))}
 .log li{position:relative;padding-left:calc(var(--d,0)*26px)}
-.log li[data-d='1']{--d:1}.log li[data-d='2']{--d:2}
+.log li[data-d='1']{--d:1;--z:.9}.log li[data-d='2']{--d:2;--z:.8}
 .log li.drag[data-n]::after{content:attr(data-n);position:absolute;right:46px;top:8px;padding:0 7px;border-radius:9px;font:13px/20px var(--ui);background:var(--wash);color:var(--soft)}.log .x,.log .g,.log .h{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .log li.drag{z-index:5;background:var(--paper);border-radius:8px;box-shadow:0 8px 20px rgb(0 0 0/.28);cursor:grabbing}.dragging,.dragging *{cursor:grabbing!important}
-.log .p{color:var(--red);height:36px;display:grid;place-items:center}.log .p svg{width:18px;height:18px}
-.log .g,.log .h{width:100%;height:36px;display:grid;place-items:center;border-radius:8px}.log .g svg{width:25px;height:25px;overflow:visible}.log .h svg{width:21px;height:21px;color:var(--dot);fill:none}.log .h[aria-pressed=true] svg{color:var(--red);fill:var(--red)}.log .g:hover,.log .h:hover{background:var(--wash)}
-.log .x{min-height:36px;padding:5px 4px;text-align:left;white-space:pre-wrap;line-height:inherit}
+.log .p{color:var(--red);height:calc(36px*var(--z,1));display:grid;place-items:center}.log .p svg{width:18px;height:18px}
+.log .g,.log .h{width:100%;height:calc(36px*var(--z,1));display:grid;place-items:center;border-radius:8px}.log .g svg{width:calc(25px*var(--z,1));height:calc(25px*var(--z,1));overflow:visible}.log .h svg{width:calc(21px*var(--z,1));height:calc(21px*var(--z,1));color:var(--dot);fill:none}.log .h[aria-pressed=true] svg{color:var(--red);fill:var(--red)}.log .g:hover,.log .h:hover{background:var(--wash)}
+.log .x{min-height:calc(36px*var(--z,1));padding:calc(5px*var(--z,1)) 4px;text-align:left;white-space:pre-wrap;line-height:inherit}
 .log .off{color:var(--soft)}.log .drop{text-decoration:line-through;text-decoration-thickness:1.500px}
 .cross{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.just .cross{stroke-dasharray:18;animation:draw .28s ease-out both}.just .cross+.cross{animation-delay:.16s}@keyframes draw{from{stroke-dashoffset:18}to{stroke-dashoffset:0}}
 .ed{grid-column:1/-1;background:var(--wash);border-radius:10px;padding:10px 12px;margin:4px 0;font:16px/1.500 var(--ui)}
