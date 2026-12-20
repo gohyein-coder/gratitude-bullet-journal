@@ -74,7 +74,7 @@ button,input,textarea{font:inherit;color:inherit}button{background:none;border:0
 .front h1{font:700 clamp(30px,8vw,42px)/1.150 var(--long);font-family:'Gowun Batang',serif;letter-spacing:.02em}
 .front .marks{display:flex;justify-content:center;gap:10px;margin-bottom:20px}.front .marks svg{width:30px;height:30px;filter:none}
 .front p{margin-top:8px;font:700 24px/1.2 'Gowun Batang',serif;letter-spacing:.06em}
-.front .tip{position:absolute;left:0;right:0;bottom:calc(54px + env(safe-area-inset-bottom,0px));color:var(--onl);font-size:16px}
+.front{grid-template-rows:1fr auto 3fr}.front>span{grid-row:2}
 .band{position:absolute;top:0;bottom:0;right:11%;width:15px;background:repeating-linear-gradient(90deg,rgb(255 255 255/.1) 0 1px,transparent 1px 3px),linear-gradient(90deg,#0f0d0d,#2c2828 40%,#131111);box-shadow:2px 0 5px rgb(0 0 0/.5),-1px 0 2px rgb(0 0 0/.4);transition:transform .3s ease-in}
 .back{transform:rotateY(180deg)}.back i{position:absolute;inset:16px 0 16px 18px;background:url(paper.webp),radial-gradient(circle,var(--grid) .8px,transparent 1.300px) 50% 0/15px 15px,var(--paper)}
 .open .band{transform:translateX(120px)}.done .cover{display:none}
@@ -96,7 +96,7 @@ button,input,textarea{font:inherit;color:inherit}button{background:none;border:0
 <button class="ribbon" id="ribbon" aria-label="오늘 펼치기" title="오늘 펼치기"></button>
 <nav class="tabs" id="tabs" aria-label="수첩 색인"></nav>
 
-<div class="cover" id="cover"><button class="face front hidebox" id="front" aria-label="수첩 펼치기"><svg class="stitch" aria-hidden="true"><rect class="s" rx="9"/><rect class="t" rx="9"/></svg><span><span class="marks deb" aria-hidden="true"><svg><use href="#g-task"/></svg><svg><use href="#g-event"/></svg><svg><use href="#g-note"/></svg><svg fill="none"><use href="#g-heart"/></svg></span><h1 class="deb" id="ctitle">감사 불렛저널</h1><p class="deb" id="cyear"></p></span><span class="tip">눌러서 펼치기</span><i class="band"></i></button><div class="face back hidebox"><i></i></div></div>
+<div class="cover" id="cover"><button class="face front hidebox" id="front" aria-label="수첩 펼치기"><svg class="stitch" aria-hidden="true"><rect class="s" rx="9"/><rect class="t" rx="9"/></svg><span><span class="marks deb" aria-hidden="true"><svg><use href="#g-task"/></svg><svg><use href="#g-event"/></svg><svg><use href="#g-note"/></svg><svg fill="none"><use href="#g-heart"/></svg></span><h1 class="deb" id="ctitle">감사 불렛저널</h1><p class="deb" id="cyear"></p></span><i class="band"></i></button><div class="face back hidebox"><i></i></div></div>
 </div></main>
 
 <style>
