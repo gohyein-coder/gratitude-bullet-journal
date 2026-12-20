@@ -5,6 +5,12 @@
 <title>감사 불렛저널</title>
 <meta name="claude:search" content="가죽 수첩처럼 생긴 개인 불렛저널 겸 감사일기 앱. 왼쪽 도트 노트에 할 일, 일정, 메모를 짧게 적고 오른쪽 줄노트에 감사일기를 길게 쓴다. 원하는 글귀에 노란 형광펜을 칠할 수 있다. 한 달 기록, 앞으로 여섯 달, 검색과 감사 모음이 있고 PC와 폰에서 같은 기록을 본다. Bullet journal, gratitude journal, diary, planner, leather notebook.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3b554b">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="불렛저널">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap">
 <style>
@@ -574,6 +580,10 @@ function start(d){dress();if(d&&d.view){view=d.view;date=d.date;month=d.month;q=
 try{hot&&hot.snapshot&&hot.snapshot(()=>({view,date,month,q,qk,side,opened,draft:L.querySelector('.add input')?.value||''}))}catch{}
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
 }
+</script>
+<script>
+/* 앱 설치(홈 화면) 지원: 깃허브 페이지에서만 서비스 워커 등록. Claude 아티팩트에서는 하지 않음 */
+if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
