@@ -181,7 +181,7 @@ h3{font-size:17px;font-weight:700;margin:26px 0 6px}h3:first-child{margin-top:0}
 .seeds{margin:0 0 12px}.seeds button{display:inline-flex;gap:6px;align-items:center;min-height:40px;padding:3px 12px 3px 8px;margin:0 6px 6px 0;border-radius:9px;background:var(--wash);text-align:left}.seeds svg{width:18px;height:18px;color:var(--red);fill:var(--red);flex:none}.seeds .used{color:var(--soft)}.seeds .used svg{fill:none}
 .one{width:100%;border:0;border-bottom:1.500px solid var(--ink);border-radius:0;background:none;outline:0;padding:6px 2px 8px;font:700 calc(20px*var(--k))/1.400 var(--long)}.one::placeholder,.grow textarea::placeholder{color:var(--soft);opacity:1;font-weight:400}
 .ask{margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;color:var(--soft);font-size:15px}.ask .lk{color:inherit}
-.grow{--lh:34px;flex:1;display:grid;min-height:calc(var(--lh)*9);font:calc(17px*var(--k))/var(--lh) var(--long)}
+.grow{--lh:27px;flex:1;display:grid;min-height:calc(34px*9);font:calc(17px*var(--k))/var(--lh) var(--long)}
 .mir,.grow textarea,.hiw textarea{grid-area:1/1;font:inherit;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}.grow .mir,.grow textarea{padding:0 2px}.ios .grow .mir{padding:0 5px}
 .mir{pointer-events:none}.mk{font-style:normal;color:transparent}[data-hl]{color:transparent!important;caret-color:var(--ink)}
 mark.hl{color:inherit;background:linear-gradient(transparent 40%,var(--hl) 40% 90%,transparent 90%);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -228,7 +228,7 @@ const CROSS=['M6.500 6.200c3.600 3.500 7.400 7.600 11.200 11.700','M17.600 6c-3.
 /* 형광펜: 글 안에 ==이렇게== 적어 두고 노란 줄로 그린다 */
 const HL=/==([^\n]+?)==/g,strip=t=>(t||'').replace(HL,'$1');
 const hlNodes=t=>{t=t||'';const o=[];let p=0;for(const m of t.matchAll(HL)){o.push(t.slice(p,m.index),el('mark',{className:'hl'},m[1]));p=m.index+m[0].length}o.push(t.slice(p));return o};
-const paintMir=(n,t)=>{const o=[];let p=0;for(const m of t.matchAll(HL)){o.push(t.slice(p,m.index),el('mark',{className:'hl'},el('i',{className:'mk'},'=='),m[1],el('i',{className:'mk'},'==')));p=m.index+m[0].length}o.push(t.slice(p)+' ');n.replaceChildren(...o)};
+const paintMir=(n,t)=>{const o=[];let p=0;for(const m of t.matchAll(HL)){o.push(t.slice(p,m.index),el('i',{className:'mk'},'=='),el('mark',{className:'hl'},m[1]),el('i',{className:'mk'},'=='));p=m.index+m[0].length}o.push(t.slice(p)+' ');n.replaceChildren(...o)};
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))root.classList.add('ios');
 
 /* 날짜 */
