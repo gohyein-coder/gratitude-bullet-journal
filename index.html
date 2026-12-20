@@ -362,10 +362,22 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(document.activeEleme
 hb.onpointerdown=hb.onmousedown=e=>e.preventDefault();
 hb.onclick=()=>{const t=hlT;if(!t||!t.isConnected)return;if(document.activeElement!==t){t.focus({preventScroll:true});t.setSelectionRange(hlS[0],hlS[1])}hlToggle(t);hlShow()};
 function addItem(id,t,x,extra){const k=uid8();put(id,k,{t,x,s:0,p:false,h:false,o:Date.now(),...extra});return k}
-function move(from,it,to,quiet){const {id,...d}=it,k=addItem(to,d.t,d.x,{p:!!d.p,h:!!d.h,from});
+function move(from,it,to,quiet,extra){const {id,...d}=it,k=addItem(to,d.t,d.x,{p:!!d.p,h:!!d.h,from,...extra});
   put(from,id,{s:to.length===10&&to<=addD(today(),1)?'>':'<',to});
   const un=()=>{put(from,id,{s:0,to:''});save('logs',to,{items:{[k]:null}});paint()};
   if(!quiet)toast(dLabel(to)+'로 옮겼어요',un);return un}
+/* 상위 기록을 옮기면 아직 열린 하위 기록도 같은 층위 그대로 따라간다 */
+function moveTree(from,it,to){const list=items(from),j=list.findIndex(x=>x.id===it.id);
+  const grp=j<0?[it]:subtree(list,j).filter((x,q)=>!q||!x.s),base=grp[0].dd||0,t0=Date.now();
+  const uns=grp.map((x,q)=>move(from,x,to,true,{o:t0+q,d:Math.max(0,(x.dd||0)-base)}));
+  toast(grp.length>1?(to.length===10?(+to.slice(5,7))+'/'+(+to.slice(8)):mLabel(to))+'로 하위 '+(grp.length-1)+'개와 함께 옮겼어요':dLabel(to)+'로 옮겼어요',()=>uns.forEach(u=>u()))}
+/* 옮김·날짜 정함을 취소: 원래 자리에서 다시 열고, 옮겨 간 사본(아직 손대지 않은 것)은 지운다 */
+function unmove(from,it){const list=items(from),j=list.findIndex(x=>x.id===it.id);
+  const grp=j<0?[it]:subtree(list,j).filter((x,q)=>!q||(x.s===it.s&&x.to===it.to));
+  for(const x of grp){const m=(S.logs.get(x.to)||{}).items||{};
+    for(const [k,v] of Object.entries(m))if(isO(v)&&v.from===from&&v.x===x.x&&v.t===x.t&&!v.s)save('logs',x.to,{items:{[k]:null}});
+    put(from,x.id,{s:0,to:''})}
+  toast(it.s==='<'?'날짜를 취소했어요':'옮김을 취소했어요')}
 function mark(i,just){const n=i.s==='x'?svg(i.t,...CROSS):i.s==='>'?svg('gt'):i.s==='<'?svg('lt'):svg(i.t);if(just)n.classList.add('just');return n}
 
 let openId=null,justId=null;
@@ -435,7 +447,7 @@ function Log(idOf){
     const mir=el('div',{className:'mir','aria-hidden':'true'}),fit=()=>paintMir(mir,ta.value);
     const ta=el('textarea',{id:'ed-'+i.id,rows:1,value:i.x,'data-hl':'',maxLength:1000,'aria-label':'기록 고치기',oninput:fit,onchange:commit,onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();commit();shut()}if(e.key==='Escape')shut()}});
     const b=(label,fn,press,ic)=>el('button',{type:'button',className:'bt','aria-pressed':press==null?null:String(press),onclick:()=>{commit();fn()}},ic&&svg(ic),label);
-    const dt=el('input',{id:'dt-'+i.id,type:'date',value:addD(T,1),'aria-label':'옮길 날짜'}),pick=el('div',{className:'acts',hidden:true},dt,el('button',{type:'button',className:'bt go',onclick:()=>{if(!dt.value||dt.value===id)return;commit();openId=null;move(id,i,dt.value)}},'이 날짜로 옮기기'));
+    const dt=el('input',{id:'dt-'+i.id,type:'date',value:addD(T,1),'aria-label':'옮길 날짜'}),pick=el('div',{className:'acts',hidden:true},dt,el('button',{type:'button',className:'bt go',onclick:()=>{if(!dt.value||dt.value===id)return;commit();openId=null;moveTree(id,i,dt.value)}},'이 날짜로 옮기기'));
     const near=day10&&id>=T?addD(id,1):T;
     requestAnimationFrame(fit);
     const ib=(label,fn,ic,press)=>el('button',{type:'button',className:'bt ic',title:label,'aria-label':label,'aria-pressed':press==null?null:String(press),onclick:()=>{commit();fn()}},svg(ic));
@@ -443,7 +455,8 @@ function Log(idOf){
       el('div',{className:'tools'},KEYS.map(k=>ib(KIND[k],()=>put(id,i.id,{t:k,s:k==='task'?i.s||0:0}),k,i.t===k)),ib('중요',()=>put(id,i.id,{p:!i.p}),'star',!!i.p),ib('감사한 순간',()=>put(id,i.id,{h:!i.h}),'heart',!!i.h),
         i.t==='task'&&ib(i.s==='-'?'다시 하기':'그만두기',()=>{openId=null;put(id,i.id,{s:i.s==='-'?0:'-'});ripple(id,i.id)},'drop',i.s==='-'),ib('지우기',()=>{const {id:k,...d}=i;openId=null;put(id,k,null);toast('지웠어요',()=>put(id,k,d))},'trash')),
       el('div',{className:'tools'},ib('안으로 들이기',()=>shiftD(id,i.id,1),'in'),ib('밖으로 내기',()=>shiftD(id,i.id,-1),'out'),
-        !i.s&&ib(near===T?'오늘로 옮기기':near===addD(T,1)?'내일로 옮기기':'다음 날로 옮기기',()=>{openId=null;move(id,i,near)},'gt'),!i.s&&ib('날짜 정해 옮기기',()=>{pick.hidden=!pick.hidden},'lt'),
+        !i.s&&ib(near===T?'오늘로 옮기기':near===addD(T,1)?'내일로 옮기기':'다음 날로 옮기기',()=>{openId=null;moveTree(id,i,near)},'gt'),!i.s&&ib('날짜 정해 옮기기',()=>{pick.hidden=!pick.hidden},'lt'),
+        (i.s==='<'||i.s==='>')&&i.to&&el('button',{type:'button',className:'bt',onclick:()=>{openId=null;unmove(id,i)}},i.s==='<'?'날짜 취소':'옮김 취소'),
         el('button',{type:'button',className:'bt go done',style:'margin-left:auto',onclick:()=>{commit();shut()}},'완료')),pick)}
   return{ul,form,update(){const id=idOf(),list=items(id),seen=new Set();if(drag&&drag.on&&ul.contains(drag.li))return list;
     list.forEach((i,n)=>{seen.add(i.id);const sig=id+(openId===i.id)+JSON.stringify({...i,x:openId===i.id?'':i.x});let r=rows.get(i.id);
