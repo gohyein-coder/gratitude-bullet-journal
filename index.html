@@ -20,7 +20,7 @@
 [data-leather=green]{--leather:#2f4434;--thread:#c9c08d;--desk:light-dark(#6d5a48,#191512);--onl:#eef0dc}
 [data-leather=navy]{--leather:#22304c;--thread:#b4bfd2;--desk:light-dark(#75604b,#181411);--onl:#e6ebf5}
 [data-hand=pen]{--jot:'Nanum Pen Script',var(--ui);--long:'Nanum Pen Script',var(--ui);--k:1.36}
-@font-face{font-family:'KyoboHandwriting2025lyb';src:url(KyoboHandwriting2025lyb.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'KyoboHandwriting2025lyb';src:url(KyoboHandwriting2025lyb.woff2) format('woff2'),url(https://cdn.jsdelivr.net/gh/projectnoonnu/2604-1@1.1/KyoboHandwriting2025lyb.woff2) format('woff2');font-display:swap}
 [data-hand=kyobo]{--jot:'KyoboHandwriting2025lyb',var(--ui);--long:'KyoboHandwriting2025lyb',var(--ui);--k:1.12}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -196,6 +196,7 @@ dialog{width:min(460px,100vw - 28px);max-height:calc(100% - 40px);overflow:auto;
 dialog h2{font:700 26px/1.2 'Gowun Batang',serif}dialog fieldset{border:0;padding:0;margin:20px 0 0}legend,.lb{font-weight:700;padding:0;margin-bottom:8px;display:block}
 .sw{display:flex;flex-wrap:wrap;gap:8px}.sw label{position:relative;cursor:pointer}.sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.sw span{display:grid;place-items:center;min-height:48px;padding:0 12px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--dot)}.sw .hidebox{color:var(--onl);box-shadow:none}.sw input:checked+span{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}.sw input:focus-visible+span{outline:2px solid var(--red);outline-offset:5px}
 #owner{width:100%;height:46px;border:0;border-bottom:1.500px solid var(--ink);background:none;outline:0;border-radius:0;font-size:17px}
+.gds{margin:0 0 10px;color:var(--soft);font-size:15px}.sw2{display:flex;flex-wrap:wrap;gap:8px}
 .end{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:24px}
 #toast{position:fixed;z-index:30;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);display:flex;align-items:center;gap:8px;padding:4px 18px;min-height:48px;border-radius:11px;background:var(--ink);color:var(--paper);box-shadow:0 8px 24px rgb(0 0 0/.4)}#toast button{min-height:44px;padding:0 10px;margin-right:-10px;font-weight:700;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 #hlb{position:fixed;z-index:25;left:0;top:0;min-height:44px;padding:0 16px 0 12px;border-radius:22px;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);font-weight:700;white-space:nowrap;box-shadow:0 6px 18px rgb(0 0 0/.35)}#hlb::before{content:"";width:18px;height:11px;border-radius:2px;background:#ffdd33;transform:rotate(-8deg)}
@@ -206,7 +207,8 @@ dialog h2{font:700 26px/1.2 'Gowun Batang',serif}dialog fieldset{border:0;paddin
 <fieldset><legend>글씨</legend><div class="sw" id="sw2"></div></fieldset>
 <fieldset><legend>처음 열 때</legend><div class="sw" id="sw3"></div></fieldset>
 <fieldset><legend>기호</legend><ul class="key" id="key" style="margin:0"></ul></fieldset>
-<div class="end"><button class="bt" id="exp">전체 기록 내려받기</button><claude-share></claude-share><button class="bt go" id="dx">닫기</button></div></dialog>
+<fieldset id="gdf" hidden><legend>구글 드라이브</legend><p id="gds" class="gds"></p><div class="sw2"><button class="bt go" id="gdc">구글 계정 연결</button><button class="bt" id="gdn" hidden>지금 맞추기</button><button class="bt" id="imp">옮길 파일 가져오기</button></div><input type="file" id="impf" accept=".json,application/json" hidden></fieldset>
+<div class="end"><button class="bt" id="exp">전체 기록 내려받기</button><button class="bt" id="mvx" hidden>새 앱으로 옮길 파일 받기</button><claude-share></claude-share><button class="bt go" id="dx">닫기</button></div></dialog>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="tun">되돌리기</button></div>
 <button id="hlb" type="button" hidden>형광펜</button>
 
@@ -245,6 +247,7 @@ function save(c,id,patch,wait=0){
   if(!p)pend.set(k,p={patch:null,busy:null,base:old.body||''});
   S[c].set(id,merge(old,patch));if(c==='conf')ls.set('bj:conf',S.conf.get('main'));
   if(mode==='local'){pend.delete(k);keep();stat();return}
+  if(mode==='gd'){pend.delete(k);GD.u[k]=Date.now();GD.keep();GD.soon();stat();return}
   if(!fresh)p.old=true;p.patch=merge(p.patch||{},patch);keep();stat();clearTimeout(p.t);p.t=setTimeout(()=>flush(k),wait);
 }
 async function flush(k){
@@ -265,7 +268,7 @@ async function flush(k){
   p.busy=null;if(!p.patch)pend.delete(k);else{clearTimeout(p.t);if(again||!bad)p.t=setTimeout(()=>flush(k),again)}
   keep();stat();
 }
-function stat(){const n=$('st');if(!n)return;n.textContent=mode==='local'?'이 기기에만 저장돼요':bad||(mode==='wait'?(pend.size?'저장소를 여는 중':''):pend.size?'저장 중':fresh?'저장됨':'불러오는 중')}
+function stat(){const n=$('st');if(!n)return;n.textContent=mode==='gd'?GD.say():mode==='local'?'이 기기에만 저장돼요':bad||(mode==='wait'?(pend.size?'저장소를 여는 중':''):pend.size?'저장 중':fresh?'저장됨':'불러오는 중')}
 const overlay=(c,m)=>{pend.forEach((p,k)=>{if(!k.startsWith(c+'/'))return;const id=k.slice(c.length+1);m.set(id,merge(m.get(id)||{},merge(p.busy||{},p.patch||{})))});return m};
 function listen(c){db.collection('data/users/'+me+'/lists/'+c).onSnapshot(s=>{
   const m=new Map();s.docs.forEach(d=>m.set(d.id,d.data()));S[c]=overlay(c,m);
@@ -276,6 +279,7 @@ function adopt(){const l=ls.get('bj:local');if(!l)return;ls.set('bj:local',null)
   for(const [id,d] of l.logs||[])save('logs',id,d);
   for(const [id,d] of l.thanks||[]){const o=S.thanks.get(id);save('thanks',id,o&&o.body&&d.body?{...d,title:o.title||d.title,body:o.body+'\n\n'+d.body}:d)}}
 async function connect(){
+  if(!window.claude){GD.start();return}
   const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   const [d,u]=await Promise.all([use('db'),use('user')]);let id=null;try{id=u&&await u.id()}catch{}
   if(!d||!id){mode='local';const l=ls.get('bj:local')||{};for(const c of ['logs','thanks'])S[c]=overlay(c,new Map(l[c]||[]));pend.clear();if(S.logs.size+S.thanks.size)keep();paint();return}
@@ -286,6 +290,41 @@ async function connect(){
   db.doc('data/users/'+me+'/settings').onSnapshot(s=>{if(s.exists){S.conf=overlay('conf',new Map([['main',s.data()]]));ls.set('bj:conf',S.conf.get('main'));dress()}},()=>{});
   pend.forEach((p,k)=>flush(k));paint();
 }
+
+/* 깃허브 페이지에서 열 때: 이 기기에 저장하고, 구글 드라이브의 앱 전용 숨김 폴더(bulletjournal.json)와 맞춘다 */
+const GCID='443334915687-h2efgdlinjpea6ku1675aaj3kuo33089.apps.googleusercontent.com',GSCOPE='https://www.googleapis.com/auth/drive.appdata',GFILE='bulletjournal.json';
+const GD={u:{},tok:null,fid:null,acct:null,at:0,err:'',busy:null,again:false,t:0,
+  keep(){ls.set('bj:gd',{logs:[...S.logs],thanks:[...S.thanks],conf:S.conf.get('main')||{},u:GD.u})},
+  start(){mode='gd';const l=ls.get('bj:gd')||{};S.logs=new Map(l.logs||[]);S.thanks=new Map(l.thanks||[]);if(l.conf)S.conf=new Map([['main',l.conf]]);GD.u=l.u||{};
+    const t=ls.get('bj:gtok');if(t&&t.exp>Date.now())GD.tok=t;GD.acct=ls.get('bj:gacct');pend.clear();$('gdf').hidden=false;GD.ui();dress();paint();if(GD.tok||ls.get('bj:gon'))GD.sync()},
+  say(){return GD.busy?'구글 드라이브와 맞추는 중':GD.err?'이 기기에 저장됨 · 드라이브 연결 필요':GD.at?'구글 드라이브에 저장됨':'이 기기에 저장됨'},
+  ui(){const on=!!ls.get('bj:gon');$('gds').textContent=on?(GD.err?'다시 연결이 필요해요. ':'')+(GD.acct?GD.acct+' 계정에 저장돼요':'연결됨')+(GD.at?' · '+new Date(GD.at).toLocaleTimeString('ko',{hour:'numeric',minute:'2-digit'})+' 맞춤':''):'연결하면 폰과 PC의 기록이 서로 맞춰져요.';$('gdc').textContent=on&&!GD.err?'다른 계정으로 연결':'구글 계정 연결';$('gdn').hidden=!on;stat()},
+  soon(){clearTimeout(GD.t);if(ls.get('bj:gon'))GD.t=setTimeout(()=>GD.sync(),1500)},
+  gis(){return GD.gp||(GD.gp=new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const x=document.createElement('script');x.src='https://accounts.google.com/gsi/client';x.async=true;x.onload=res;x.onerror=()=>{GD.gp=null;rej(new Error('구글 로그인을 불러오지 못했어요'))};document.head.append(x)}))},
+  async token(prompt){await GD.gis();return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));GD.tok={a:r.access_token,exp:Date.now()+(r.expires_in-60)*1000};ls.set('bj:gtok',GD.tok);res(GD.tok.a)},error_callback:e=>rej(new Error(e.type==='popup_closed'?'로그인 창이 닫혔어요':e.message||e.type))});c.requestAccessToken({prompt})})},
+  async f(url,o={},again=true){const a=GD.tok&&GD.tok.exp>Date.now()?GD.tok.a:await GD.token('');const r=await fetch(url,{...o,headers:{Authorization:'Bearer '+a,...(o.headers||{})}});
+    if(r.status===401&&again){GD.tok=null;ls.set('bj:gtok',null);return GD.f(url,o,false)}if(!r.ok)throw new Error(r.status+' '+r.statusText);if(r.status===204)return null;return (r.headers.get('content-type')||'').includes('json')?r.json():r.text()},
+  async id(){if(GD.fid)return GD.fid;const r=await GD.f('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&q='+encodeURIComponent("name='"+GFILE+"'"));return GD.fid=r.files&&r.files[0]&&r.files[0].id||null},
+  pack(){const o={app:'bj',v:1,logs:Object.fromEntries(S.logs),thanks:Object.fromEntries(S.thanks),conf:S.conf.get('main')||{},u:GD.u};return o},
+  take(r){let ch=false;for(const c of ['logs','thanks'])for(const [id,d] of Object.entries(r[c]||{})){const k=c+'/'+id;if(!S[c].has(id)||(r.u&&r.u[k]||0)>(GD.u[k]||0)){S[c].set(id,d);GD.u[k]=r.u&&r.u[k]||0;ch=true}}
+    if(r.conf&&((r.u&&r.u['conf/main']||0)>(GD.u['conf/main']||0)||!Object.keys(conf()).length)){S.conf=new Map([['main',r.conf]]);GD.u['conf/main']=r.u&&r.u['conf/main']||0;ch=true}return ch},
+  async sync(){if(GD.busy){GD.again=true;return GD.busy}
+    GD.busy=(async()=>{stat();try{if(!GD.acct){const a=await GD.f('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)').catch(()=>null);GD.acct=a&&a.user&&a.user.emailAddress||null;ls.set('bj:gacct',GD.acct)}
+      const id=await GD.id();if(id){const r=await GD.f('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media');const o=typeof r==='string'?JSON.parse(r||'{}'):r;if(GD.take(o||{})){GD.keep();dress();paint()}}
+      const body=JSON.stringify(GD.pack());
+      if(id)await GD.f('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+      else{const b='bj'+uid8(),meta=JSON.stringify({name:GFILE,parents:['appDataFolder'],mimeType:'application/json'});const r=await GD.f('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:'--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+b+'--'});GD.fid=r.id}
+      GD.at=Date.now();GD.err=''}catch(e){GD.err=e.message||'연결 실패'}})();
+    try{await GD.busy}finally{GD.busy=null;GD.ui();if(GD.again){GD.again=false;GD.sync()}}},
+};
+$('gdc').onclick=async()=>{try{GD.tok=null;GD.acct=null;GD.fid=null;await GD.token('select_account');ls.set('bj:gon',1);await GD.sync();toast(GD.err?'드라이브와 맞추지 못했어요: '+GD.err:'구글 드라이브와 연결했어요')}catch(e){toast(e.message||'연결하지 못했어요')}};
+$('gdn').onclick=async()=>{await GD.sync();toast(GD.err?'맞추지 못했어요: '+GD.err:'구글 드라이브와 맞췄어요')};
+$('imp').onclick=()=>$('impf').click();
+$('impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='bj')throw 0;let n=0;
+  for(const c of ['logs','thanks'])for(const [id,d] of Object.entries(o[c]||{})){const cur=S[c].get(id);if(c==='thanks'&&cur&&cur.body&&d.body&&cur.body!==d.body)save(c,id,{title:cur.title||d.title,body:cur.body+'\n\n'+d.body});else save(c,id,d);n++}
+  if(o.conf&&Object.keys(o.conf).length)save('conf','main',o.conf);dress();paint();toast(n+'개 날짜의 기록을 가져왔어요')}catch{toast('불렛저널에서 받은 옮길 파일이 아니에요')}};
+setInterval(()=>{if(mode==='gd'&&!document.hidden&&GD.tok&&GD.tok.exp>Date.now())GD.sync()},120000);
+document.addEventListener('visibilitychange',()=>{if(mode==='gd'&&!document.hidden&&ls.get('bj:gon')&&GD.tok&&GD.tok.exp>Date.now())GD.sync()});
 
 /* 기록 다루기. s: 0 열림, x 완료, > 옮김, < 예정, - 그만둠 */
 const KIND={task:'할 일',event:'일정',note:'메모'},KEYS=['task','event','note'];
@@ -514,9 +553,15 @@ const SY={0:'•',x:'x','>':'>','<':'<','-':'~'};
 $('exp').onclick=async()=>{const days=[...new Set([...S.logs.keys(),...S.thanks.keys()])].sort(),o=['# 감사 불렛저널'];
   for(const k of days){const l=items(k),t=S.thanks.get(k)||{};if(!l.length&&!(t.title||t.body))continue;o.push('','## '+(k.length===7?mLabel(k):k+' '+wd(k)+'요일'),'');l.forEach(i=>o.push('  '.repeat(i.dd)+'- '+(i.t==='task'?SY[i.s||0]:i.t==='event'?'○':'–')+' '+(i.p?'* ':'')+i.x+(i.h?' ♡':'')));if(t.title||t.body)o.push('','### 감사 일기'+(t.title?': '+t.title:''),'',t.body||'')}
   if(o.length===1){toast('아직 내려받을 기록이 없어요');return}
-  const txt=o.join('\n');let dl=null;try{dl=await window.claude.use('downloads')}catch{}
+  const txt=o.join('\n');if(!window.claude){const u=URL.createObjectURL(new Blob([txt],{type:'text/markdown'})),x=el('a',{href:u,download:'감사 불렛저널 '+today()+'.md'});document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);$('dlg').close();toast('전체 기록을 내려받았어요');return}
+  let dl=null;try{dl=await window.claude.use('downloads')}catch{}
   try{if(!dl)throw{code:'unavailable'};await dl.save({filename:'감사 불렛저널 '+today()+'.md',data:txt});$('dlg').close();toast('전체 기록을 내려받았어요')}
   catch(e){if(e&&e.code==='declined')return;try{await navigator.clipboard.writeText(txt);$('dlg').close();toast('파일로 받을 수 없어 전체 기록을 복사했어요')}catch{$('dlg').close();toast('여기서는 내려받을 수 없어요. 브라우저에서 열어 주세요')}}};
+
+$('mvx').hidden=!window.claude;
+$('mvx').onclick=async()=>{const o={app:'bj',v:1,logs:Object.fromEntries(S.logs),thanks:Object.fromEntries(S.thanks),conf:conf()},txt=JSON.stringify(o);let dl=null;try{dl=await window.claude.use('downloads')}catch{}
+  try{if(!dl)throw{code:'unavailable'};await dl.save({filename:'불렛저널 옮길 파일 '+today()+'.json',data:txt});$('dlg').close();toast('옮길 파일을 내려받았어요')}
+  catch(e){if(e&&e.code==='declined')return;$('dlg').close();toast('파일로 받을 수 없어요')}};
 
 /* 자정이 지나면 오늘로 넘기기 */
 const tick=()=>{const T=today();if(T!==seenToday){if(view==='day'&&date===seenToday&&!document.activeElement?.matches?.('textarea,input')){seenToday=T;goDay(T)}else if(!(view==='day'&&date===seenToday)){seenToday=T;paint()}}};
