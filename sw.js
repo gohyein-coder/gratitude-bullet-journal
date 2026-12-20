@@ -1,5 +1,5 @@
 /* 감사 불렛저널 서비스 워커: 앱 설치 + 오프라인 실행 (기록은 기기/드라이브에, 여기엔 화면 파일만) */
-const CACHE = 'bj-v3';
+const CACHE = 'bj-v4';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'leather.webp', 'paper.webp', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
