@@ -156,15 +156,16 @@ button,input,textarea{font:inherit;color:inherit}button{background:none;border:0
 .mkr{position:absolute;right:5px;top:-2px;z-index:3;width:13px;height:46px;pointer-events:none;background:linear-gradient(90deg,#8e1a14,#c0291d 45%,#98201a);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)}.mkr[hidden]{display:none}
 .fnav .rb svg{width:24px;height:24px}.fnav .rb.on{color:#b3261e}.fnav .rb.on svg path{fill:currentColor}.fnav .rb svg path{stroke-dasharray:none;animation:none}
 .pno{position:absolute;bottom:14px;right:4px;z-index:3;pointer-events:none;writing-mode:vertical-rl;text-orientation:upright;font:600 11px/1 'Gowun Batang',serif;letter-spacing:-.5px;color:var(--soft);opacity:.85}.pno[hidden]{display:none}
-.toc{display:grid;gap:2px;margin-top:4px}
-.toc .tr{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;padding:9px 2px 7px;font:700 calc(18px*var(--k))/1.400 var(--long)}
-.toc .tr i,.toc .sr i,.toc .mg i{flex:1;min-width:12px;border-bottom:2px dotted var(--dot);transform:translateY(-5px)}
-.toc .p{font:600 15px 'Gowun Batang',serif;color:var(--soft);font-variant-numeric:tabular-nums}
-.toc .sr{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;padding:4px 2px 4px 18px;font:calc(15px*var(--k))/1.500 var(--long);color:var(--soft)}
+.toc{display:grid;gap:0;margin-top:0}
+.toc .tr{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;padding:6px 2px 2px;font:700 calc(17px*var(--k))/1.350 var(--long)}
+.toc .tr i,.toc .sr i,.toc .mg i{flex:1;min-width:10px;border-bottom:2px dotted var(--dot);transform:translateY(-5px)}
+.toc .p{font:600 14px 'Gowun Batang',serif;color:var(--soft);font-variant-numeric:tabular-nums}
+.toc .sr{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;padding:1px 2px 1px 16px;font:calc(14px*var(--k))/1.450 var(--long);color:var(--soft)}
 .toc .sr b{color:var(--ink);font-weight:400}
-.toc .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:0 14px;padding:0 2px 6px 18px}
-.toc .mg button{display:flex;align-items:baseline;gap:6px;padding:5px 0;font:calc(15px*var(--k))/1.500 var(--long);text-align:left}
-.toc .mg i{transform:translateY(-4px)}.toc .mg .y{grid-column:1/-1;padding:6px 0 0;font-size:13px;color:var(--soft)}
+.toc .mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px;padding:0 2px 0 16px}
+.toc .mg button{display:flex;align-items:baseline;gap:4px;padding:1px 0;font:calc(14px*var(--k))/1.450 var(--long);text-align:left;white-space:nowrap}
+.toc .mg i{transform:translateY(-4px)}.toc .mg .y{font-size:11px;color:var(--soft);margin-right:1px}
+.in.tocin{padding-bottom:24px}.in.tocin .hd{min-height:0;margin-bottom:4px}
 .toc button:hover{background:var(--wash)}
 .idl{display:grid;gap:12px;margin-top:4px}.idl li{display:grid;gap:1px}
 .ist{font:12px/1.300 var(--ui);color:var(--soft);font-variant-numeric:tabular-nums;letter-spacing:.01em}
@@ -536,7 +537,7 @@ const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 const V={
 toc:{tab:'목차',pages:['목차','기호'],make(){
   const list=el('nav',{className:'toc','aria-label':'목차'});
-  L.replaceChildren(el('div',{className:'in'},el('header',{className:'hd'},el('h2',null,'목차')),list));
+  L.replaceChildren(el('div',{className:'in tocin'},el('header',{className:'hd'},el('h2',null,'목차')),list));
   R.replaceChildren(el('div',{className:'in'},el('header',{className:'hd'},el('h2',null,'기호'),el('span',{id:'st',className:'st'})),el('ul',{className:'key',style:'margin-top:4px'},legend())));
   const tr=(t,p,fn)=>el('button',{className:'tr',onclick:fn,'aria-label':t+', '+p+'쪽'},t,el('i'),el('span',{className:'p'},p));
   const sr=(t,p,fn,b)=>el('button',{className:'sr',onclick:fn,'aria-label':t+(b?' '+b:'')+', '+p+'쪽'},t,b?el('b',null,b):'',el('i'),el('span',{className:'p'},p));
@@ -545,7 +546,7 @@ toc:{tab:'목차',pages:['목차','기호'],make(){
     list.replaceChildren(
       tr('퓨처로그',1,()=>goFut(fNow())),...Array.from({length:fc},(_,k)=>sr(fRange(k),PG.fut(k)[0],()=>goFut(k))),
       tr('먼슬리',10,()=>goMonth(tm>=M0&&tm<=MEND?tm:M0)),
-      el('div',{className:'mg'},...ms.flatMap((m,i)=>{const pm=10+mDiff(M0,m),b=el('button',{onclick:()=>goMonth(m),'aria-label':mLabel(m)+', '+pm+'쪽',className:m===tm?'now':''},(day(m).getMonth()+1)+'월',el('i'),el('span',{className:'p'},pm));return i===0||m.endsWith('-01')?[el('span',{className:'y'},day(m).getFullYear()+'년'),b]:[b]})),
+      el('div',{className:'mg'},...ms.flatMap((m,i)=>{const pm=10+mDiff(M0,m),b=el('button',{onclick:()=>goMonth(m),'aria-label':mLabel(m)+', '+pm+'쪽',className:m===tm?'now':''},...(i===0?[el('span',{className:'y'},'’'+String(day(m).getFullYear()).slice(2))]:[]),(day(m).getMonth()+1)+'월',el('i'),el('span',{className:'p'},pm));return [b]})),
       tr('데일리로그',DAY0,()=>goDay(T,0)),sr('오늘',PG.day(T),()=>goDay(T,0),tl),
       tr('감사일기',500,()=>goDay(T,1)),sr('오늘의 감사일기',PG.thanks(T),()=>goDay(T,1)),
       tr('아이디어노트',888,()=>goIdea(T)),sr('오늘',PG.idea(T),()=>goIdea(T),tl));
