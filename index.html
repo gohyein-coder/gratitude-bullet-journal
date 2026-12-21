@@ -172,6 +172,7 @@ button,input,textarea{font:inherit;color:inherit}button{background:none;border:0
 .inew{margin-top:14px;display:grid;gap:1px}.inew textarea::placeholder{color:var(--soft);opacity:.7}
 .ihit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;width:100%;text-align:left;padding:4px 2px}.ihit:hover{background:var(--wash)}
 .ihit span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:calc(15px*var(--k))/1.500 var(--jot)}
+.hd.mst{position:sticky;top:0;z-index:2;margin-top:-10px;padding-top:10px;padding-bottom:6px;margin-bottom:6px;background:url(paper.webp),var(--paper);box-shadow:0 1px 0 var(--rule)}
 .fnav{display:none}.nav{display:flex;align-items:center}.nav button{min-width:44px;height:44px;display:grid;place-items:center;border-radius:50%}.nav button:hover{background:var(--wash)}.nav svg{width:24px;height:24px}.nav .td{padding:0 10px;border-radius:9px;color:var(--red);font-weight:700}
 .red{color:var(--red)}
 h3{font-size:17px;font-weight:700;margin:26px 0 6px}h3:first-child{margin-top:0}
@@ -584,14 +585,17 @@ month:{tab:'한 달',pages:['날짜','할 일'],make(){
   const n=el('span',{className:'n'}),w=el('div',{className:'w'}),td=el('button',{className:'td',onclick:()=>goMonth(today().slice(0,7))},'이번 달'),cal=el('ul',{className:'cal'}),log=Log(()=>month),th=el('div',{style:'margin-top:32px'});
   /* 폰에서는 한 달이 한 쪽: 날짜 아래로 할 일과 감사 일기가 이어진다. PC에서는 펼침면 두 면에 나눠 보여 준다 */
   const todo=[el('header',{className:'hd',style:wide.matches?null:'margin-top:30px'},el('h2',null,'이달의 할 일'),el('span',{id:'st',className:'st'})),log.ul,log.form,th];
-  L.replaceChildren(el('div',{className:'in'},el('header',{className:'hd dt'},n,w,navB('지난달','다음 달',td,d=>goMonth(addM(month,d)))),cal,...(wide.matches?[]:todo)));
+  L.replaceChildren(el('div',{className:'in'},el('header',{className:'hd dt mst'},n,w,navB('지난달','다음 달',td,d=>goMonth(addM(month,d)))),cal,...(wide.matches?[]:todo)));
   R.replaceChildren(...(wide.matches?[el('div',{className:'in'},...todo)]:[]));
   let first=true;
   return()=>{const m=day(month),T=today(),last=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();n.textContent=(m.getMonth()+1)+'월';w.replaceChildren(el('span',null,m.getFullYear()+'년'));td.hidden=month===T.slice(0,7);
     const has=s=>{const t=S.thanks.get(s);return t&&((t.title||'').trim()||(t.body||'').trim())?t:null},got=[];
     cal.replaceChildren(...Array.from({length:last},(_,k)=>{const s=month+'-'+z(k+1),li=items(s),ev=li.filter(i=>i.t==='event'&&i.s!=='-'),o=li.filter(open).length,t=has(s);if(t)got.push([s,t]);const sun=!day(s).getDay();
       return el('li',null,el('button',{className:s===T?'now':'','data-d':s,onclick:()=>goDay(s),'aria-label':dLabel(s)+(ev.length?', '+ev.map(i=>strip(i.x)).join(', '):'')+(o?', 남은 할 일 '+o+'개':'')+(t?', 감사 일기 있음':'')},el('span',{className:'d'+(sun?' red':'')},k+1),el('span',{className:sun?'sub red':'sub'},wd(s)),el('span',{className:'t'},ev.map(i=>strip(i.x)).join(', ')),el('span',{className:'c'},o?'할 일 '+o:'',t?svg('heart'):'')))}));
-    if(first){first=false;const c=cal.querySelector('.now');if(c)L.scrollTop=Math.max(0,c.offsetTop-L.clientHeight/2)}
+    /* 이번 달이면 오늘 줄이 월 바로 아래에 오게. 위로 올리면 지난 날짜 */
+    if(first){first=false;const c=cal.querySelector('.now'),h=L.querySelector('.mst');
+      if(c&&h&&!wide.matches){const want=c.getBoundingClientRect().top-L.getBoundingClientRect().top+L.scrollTop-h.offsetHeight-5,room=L.scrollHeight-L.clientHeight;
+        if(want>room)L.firstChild.append(el('div',{className:'msp','aria-hidden':'true',style:'flex:none;height:'+Math.ceil(want-room)+'px'}));L.scrollTop=want}}
     log.update();
     th.replaceChildren(el('h3',null,got.length?'감사 일기를 쓴 날 '+got.length+'일':'감사 일기'),...(got.length?got.reverse().map(([s,t])=>{const x=(t.title||'').trim()||strip(t.body||'').trim().split('\n')[0];return el('button',{className:'ent ent1',onclick:()=>goDay(s,1),'aria-label':dLabel(s)+', '+x},el('span',{className:'sub'},day(s).getDate()+'('+wd(s)+')'),el('b',null,x))}):[el('p',{className:'sub'},'이달에 쓴 감사 일기의 첫 줄이 여기 모입니다.')]));stat()}}},
 next:{tab:'앞으로',pages:['앞 석 달','뒤 석 달'],make(){
