@@ -107,7 +107,7 @@ button,input,textarea{font:inherit;color:inherit}button{background:none;border:0
  .case{position:absolute;inset:0}.case .stitch,.front .stitch{inset:calc(5px + env(safe-area-inset-top,0px)) 5px calc(5px + env(safe-area-inset-bottom,0px));width:calc(100% - 10px);height:calc(100% - 10px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
  .bar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:12px 8px 8px;color:var(--onl)}.bar>button{padding:0 6px;min-width:56px}
  .sheet{position:relative;width:100%;max-width:760px;margin:auto;height:100%;border-radius:5px 9px 0 0;overflow:hidden;box-shadow:0 0 0 1px rgb(0 0 0/.3),0 3px 14px rgb(0 0 0/.5);perspective:1500px}
- .spread{display:flex;height:100%;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.spread.one #R{display:none}.spread::-webkit-scrollbar{display:none}
+ .spread{display:flex;height:100%;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.spread.solo #R{display:none}.spread::-webkit-scrollbar{display:none}
  .page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;height:100%}
  .sheet::after{content:"";position:absolute;left:0;top:0;width:22px;height:100%;z-index:3;background:linear-gradient(90deg,rgb(0 0 0/.13),transparent);pointer-events:none}
  .in{padding:20px 18px 84px 20px}
@@ -179,14 +179,14 @@ h3{font-size:17px;font-weight:700;margin:26px 0 6px}h3:first-child{margin-top:0}
 .sub{color:var(--soft);font-size:15px}.sub.red{color:color-mix(in srgb,var(--red) 78%,var(--paper))}
 .lk{min-height:44px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--dot);text-underline-offset:5px;text-align:left}.lk:hover{text-decoration-color:currentColor}
 /* 짧은 기록 */
-.log li{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;align-items:start;font-family:var(--jot);font-size:calc(17px*var(--k)*var(--z,1));line-height:calc((26px + (var(--k) - 1)*6px)*var(--z,1))}
+.log li{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;align-items:start;font-family:var(--jot);font-size:calc(17px*var(--k)*var(--z,1)*var(--mz,1));line-height:calc((26px + (var(--k) - 1)*6px)*var(--z,1)*var(--mz,1))}
 .log li{position:relative;padding-left:calc(var(--d,0)*26px)}
 .log li[data-d='1']{--d:1;--z:.9}.log li[data-d='2']{--d:2;--z:.8}
 .log li.drag[data-n]::after{content:attr(data-n);position:absolute;right:46px;top:8px;padding:0 7px;border-radius:9px;font:13px/20px var(--ui);background:var(--wash);color:var(--soft)}.log .x,.log .g,.log .h{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .log li.drag{z-index:5;background:var(--paper);border-radius:8px;box-shadow:0 8px 20px rgb(0 0 0/.28);cursor:grabbing}.dragging,.dragging *{cursor:grabbing!important}
-.log .p{position:absolute;left:calc(var(--d,0)*26px - 13px);top:0;width:13px;color:var(--red);height:calc(36px*var(--z,1));display:grid;place-items:center;pointer-events:none}.log .p svg{width:13px;height:13px}
-.log .g,.log .h{width:100%;height:calc(36px*var(--z,1));display:grid;place-items:center;border-radius:8px}.log .g svg{width:calc(25px*var(--z,1));height:calc(25px*var(--z,1));overflow:visible}.log .h svg{width:calc(21px*var(--z,1));height:calc(21px*var(--z,1));color:var(--dot);fill:none}.log .h[aria-pressed=true] svg{color:var(--red);fill:var(--red)}.log .g:hover,.log .h:hover{background:var(--wash)}
-.log .x{min-height:calc(36px*var(--z,1));padding:calc(5px*var(--z,1)) 4px;text-align:left;white-space:pre-wrap;line-height:inherit}
+.log .p{position:absolute;left:calc(var(--d,0)*26px - 13px);top:0;width:13px;color:var(--red);height:calc(36px*var(--z,1)*var(--mz,1));display:grid;place-items:center;pointer-events:none}.log .p svg{width:13px;height:13px}
+.log .g,.log .h{width:100%;height:calc(36px*var(--z,1)*var(--mz,1));display:grid;place-items:center;border-radius:8px}.log .g svg{width:calc(25px*var(--z,1)*var(--mz,1));height:calc(25px*var(--z,1)*var(--mz,1));overflow:visible}.log .h svg{width:calc(21px*var(--z,1)*var(--mz,1));height:calc(21px*var(--z,1)*var(--mz,1));color:var(--dot);fill:none}.log .h[aria-pressed=true] svg{color:var(--red);fill:var(--red)}.log .g:hover,.log .h:hover{background:var(--wash)}
+.log .x{min-height:calc(36px*var(--z,1)*var(--mz,1));padding:calc(5px*var(--z,1)*var(--mz,1)) 4px;text-align:left;white-space:pre-wrap;line-height:inherit}
 .log .off{color:var(--soft)}.log .drop{text-decoration:line-through;text-decoration-thickness:1.500px}
 .cross{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.just .cross{stroke-dasharray:18;animation:draw .28s ease-out both}.just .cross+.cross{animation-delay:.16s}@keyframes draw{from{stroke-dashoffset:18}to{stroke-dashoffset:0}}
 .ed{grid-column:1/-1;background:var(--wash);border-radius:10px;padding:10px 12px;margin:4px 0;font:16px/1.500 var(--ui)}
@@ -199,7 +199,7 @@ h3{font-size:17px;font-weight:700;margin:26px 0 6px}h3:first-child{margin-top:0}
 .acts input{min-height:40px;border:0;border-radius:9px;padding:0 10px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--dot)}
 .add{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;min-height:40px}
 .add .g{height:38px;display:grid;place-items:center;border-radius:8px}.add .g svg{width:25px;height:25px;color:var(--soft)}.add .g:hover{background:var(--wash)}
-.add input{height:38px;border:0;background:none;padding:0 4px;font:calc(17px*var(--k)) var(--jot);outline:0;border-bottom:1.500px solid var(--dot);border-radius:0}.add input:focus{border-color:var(--ink)}.add input::placeholder{color:var(--soft);opacity:1}
+.add input{height:calc(38px*var(--mz,1));border:0;background:none;padding:0 4px;font:calc(17px*var(--k)*var(--mz,1)) var(--jot);outline:0;border-bottom:1.500px solid var(--dot);border-radius:0}.add input:focus{border-color:var(--ink)}.add input::placeholder{color:var(--soft);opacity:1}
 .add .ok{margin-left:8px}.add{opacity:.3;transition:opacity .2s}.add:focus-within,.add:has(input:not(:placeholder-shown)){opacity:1}
 .left{background:var(--wash);border-radius:10px;padding:4px 12px;margin-bottom:12px}.left>.row{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}.left li{display:flex;align-items:center;gap:8px;padding:3px 0}.left li span{flex:1}.left li{display:block}.left .lrow{display:flex;align-items:center;gap:6px}.left .lrow span{flex:1}.left li .bt.ic{flex:none;width:40px;height:40px}.left .acts{display:flex;gap:6px;margin:6px 0 4px}.left .acts input{flex:1}.left small{display:block;color:var(--soft);font-size:14px}
 .key{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:4px 10px;color:var(--soft);font-size:15px}.key li{display:flex;align-items:center;gap:7px}.key svg{width:22px;height:22px;color:var(--ink);fill:none;flex:none}.key .r svg{color:var(--red)}
@@ -582,7 +582,7 @@ day:{tab:'하루',pages:['기록','감사'],make(){
     ask.replaceChildren(...(on?[0,1,2].map(i=>{const s=ASK[(((base+i)%ASK.length)+ASK.length)%ASK.length];return el('button',{className:'lk q',onclick:()=>{askOpen=false;drop(s,true)}},s)}):[]),el('button',{className:'lk',onclick:()=>{if(on)askN++;askOpen=true;paint()}},on?'다른 글감 보기':'글감 보기'));
     stat()}}},
 month:{tab:'한 달',pages:['날짜','할 일'],make(){
-  const n=el('span',{className:'n'}),w=el('div',{className:'w'}),td=el('button',{className:'td',onclick:()=>goMonth(today().slice(0,7))},'이번 달'),cal=el('ul',{className:'cal'}),log=Log(()=>month),th=el('div',{style:'margin-top:32px'});
+  const n=el('span',{className:'n'}),w=el('div',{className:'w'}),td=el('button',{className:'td',onclick:()=>goMonth(today().slice(0,7))},'이번 달'),cal=el('ul',{className:'cal'}),log=Log(()=>month),th=el('div',{style:'margin-top:32px'});log.ul.style.setProperty('--mz','.94');log.form.style.setProperty('--mz','.94');
   /* 폰에서는 한 달이 한 쪽: 날짜 아래로 할 일과 감사 일기가 이어진다. PC에서는 펼침면 두 면에 나눠 보여 준다 */
   const todo=[el('header',{className:'hd',style:wide.matches?null:'margin-top:30px'},el('h2',null,'이달의 할 일'),el('span',{id:'st',className:'st'})),log.ul,log.form,th];
   L.replaceChildren(el('div',{className:'in'},el('header',{className:'hd dt mst'},n,w,navB('지난달','다음 달',td,d=>goMonth(addM(month,d)))),cal,...(wide.matches?[]:todo)));
@@ -666,7 +666,7 @@ function ribBtn(b){let t=0,long=false;
   ['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,()=>clearTimeout(t)));
   b.addEventListener('contextmenu',e=>e.preventDefault());
   b.addEventListener('click',()=>{if(long){long=false;return}ribTap()});return b}
-function tabs(){for(const b of $('tabs').children)b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');const p=V[view].pages,one=view==='month'&&!wide.matches;$('pg0').textContent=one?'한 달':p[0];$('pg1').textContent=p[1];$('pg1').hidden=one;$('spread').classList.toggle('one',one)}
+function tabs(){for(const b of $('tabs').children)b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');const p=V[view].pages,one=view==='month'&&!wide.matches;$('pg0').textContent=one?'한 달':p[0];$('pg1').textContent=p[1];$('pg1').hidden=one;$('spread').classList.toggle('solo',one)}
 function toSide(n,smooth){side=n;press();if(!wide.matches)$('spread').scrollTo({left:n*$('spread').clientWidth,behavior:smooth&&!calm.matches?'smooth':'instant'})}
 const press=()=>{$('sheet').dataset.side=side;$('pg0').setAttribute('aria-pressed',String(side===0));$('pg1').setAttribute('aria-pressed',String(side===1))};
 function flip(dir){if(calm.matches||!opened||!dir)return;document.querySelectorAll('.leaf').forEach(n=>n.remove());const n=el('div',{className:'leaf'});$('sheet').append(n);
