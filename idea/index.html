@@ -49,11 +49,13 @@ textarea::placeholder{color:var(--soft);opacity:.75}
 /* 왼손 넘기기 */
 .fnav{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;align-items:center;gap:2px;padding:3px;border-radius:26px;background:#f6f0e2;box-shadow:0 0 0 1px rgb(0 0 0/.1),0 4px 14px rgb(0 0 0/.25)}
 .fnav button{min-width:48px;height:48px;display:grid;place-items:center;border-radius:24px}.fnav button:active{background:rgb(0 0 0/.06)}
-.fnav svg{width:26px;height:26px}.fnav .pn{min-width:56px;padding:0 6px;font:700 15px 'Gowun Batang',serif;color:var(--soft)}
+.fnav svg{width:26px;height:26px}.fnav .rb svg{width:24px;height:24px}.fnav .rb.on{color:#a8261c}.fnav .rb.on path{fill:currentColor}
+#kind{margin-right:6px}
+.mkr{position:absolute;right:3px;top:-2px;z-index:3;width:12px;height:44px;pointer-events:none;background:linear-gradient(90deg,#8e1a14,#c0291d 45%,#98201a);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)}.mkr[hidden]{display:none}.fnav .pn{min-width:56px;padding:0 6px;font:700 15px 'Gowun Batang',serif;color:var(--soft)}
 .fnav .last{padding:0 12px;color:var(--red);font-weight:700}
 @media (pointer:coarse){body:has(textarea:focus) .fnav{opacity:0;pointer-events:none}}
 #toast[hidden]{display:none}
-#toast{position:fixed;z-index:30;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);display:flex;align-items:center;gap:10px;padding:4px 18px;min-height:46px;border-radius:11px;background:#2a2622;color:#f6f0e2;box-shadow:0 8px 24px rgb(0 0 0/.35)}
+#toast{position:fixed;z-index:30;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:10px;padding:4px 18px;min-height:46px;border-radius:11px;background:#2a2622;color:#f6f0e2;box-shadow:0 8px 24px rgb(0 0 0/.35)}
 #toast button{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;color:inherit}
 dialog{width:min(420px,100vw - 28px);border:0;border-radius:12px;padding:22px 22px 16px;background:url(paper.webp),var(--paper);color:var(--ink);box-shadow:0 24px 60px rgb(0 0 0/.45)}dialog::backdrop{background:rgb(0 0 0/.45)}
 dialog h2{margin:0 0 6px;font:700 22px 'Gowun Batang',serif}dialog p{margin:6px 0 12px;color:var(--soft);font-size:15px}
@@ -71,7 +73,7 @@ dialog h2{margin:0 0 6px;font:700 22px 'Gowun Batang',serif}dialog p{margin:6px 
     <ol id="list"></ol>
     <div class="new" id="new"><div class="stamp" id="nst"></div><textarea id="nx" rows="1" placeholder="떠오른 생각을 적어 보세요" aria-label="새 아이디어"></textarea></div>
   </div></div>
-  <div class="fnav" id="fnav" role="group" aria-label="쪽 넘기기"><button id="prev" aria-label="앞 쪽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.5 8.5 12 15 18.5"/></svg></button><button class="pn" id="pn" aria-label="쪽 번호"></button><button id="next" aria-label="다음 쪽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button></div>
+  <div class="fnav" id="fnav" role="group" aria-label="쪽 넘기기"><button id="prev" aria-label="앞 쪽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.5 8.5 12 15 18.5"/></svg></button><button class="pn" id="pn" aria-label="쪽 번호"></button><button id="next" aria-label="다음 쪽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button><button class="rb" id="rb" aria-label="책갈피"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 3.5h10v17l-5-4.2-5 4.2z"/></svg></button></div><i class="mkr" id="mkr" aria-hidden="true" hidden></i>
   </div>
 </div>
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">아이디어노트</h2>
@@ -90,7 +92,7 @@ const WD='일월화수목금토',z=n=>String(n).padStart(2,'0');
 const stampOf=t=>{const d=new Date(t),y=d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'. ':'';return y+(d.getMonth()+1)+'/'+d.getDate()+' ('+WD[d.getDay()]+') '+z(d.getHours())+':'+z(d.getMinutes())};
 
 /* 저장: 이 기기 + 구글 드라이브(앱 전용 숨김 폴더 ideanote.json). 항목마다 고친 시각(u)으로 합친다 */
-const D=Object.assign({pages:{},entries:{},u:{}},ls.get('in:data')||{});
+const D=Object.assign({pages:{},entries:{},u:{},mark:null},ls.get('in:data')||{});
 const keep=()=>ls.set('in:data',D);
 let ready=false;
 const touch=k=>{D.u[k]=Date.now();keep();if(ready)GD.soon()};
@@ -104,7 +106,7 @@ let cur=ls.get('in:cur');if(!cur||!D.pages[cur])cur=pages().at(-1)[0];
 const list=$('list'),nx=$('nx'),scroll=$('scroll');
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 let draft=null,tt,undo=null;
-function toast(m,u){$('tmsg').textContent=m;undo=u||null;$('tun').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?6000:3000)}
+function toast(m,u,lb){$('tmsg').textContent=m;undo=u||null;$('tun').hidden=!u;$('tun').textContent=lb||'되돌리기';$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?6000:3000)}
 $('tun').onclick=()=>{$('toast').hidden=true;undo&&undo()};
 function row(id,e){
   const ta=document.createElement('textarea');ta.rows=1;ta.value=e.x;ta.setAttribute('aria-label',stampOf(e.at)+' 아이디어');ta.maxLength=4000;
@@ -126,7 +128,23 @@ function paint(keepFocus){
   const atLast=i===ps.length-1;$('next').setAttribute('aria-label',atLast?'새 쪽':'다음 쪽');
   $('next').firstChild.innerHTML=atLast?'<path d="M12 5v14M5 12h14"/>':'<path d="M9 5.5 15.5 12 9 18.5"/>';
   $('pn').className='pn'+(atLast?'':' last');$('pn').textContent=atLast?(i+1)+' / '+ps.length:'마지막 쪽';
-  ls.set('in:cur',cur);stat()}
+  ls.set('in:cur',cur);markUI();stat()}
+/* 책갈피: 리본 하나. 누르면 끼우기, 끼운 쪽에서 누르면 빼기, 다른 쪽에서 누르면 그 쪽으로. 길게 누르면 지금 쪽으로 옮기기 */
+const pageNo=id=>pages().findIndex(([p])=>p===id)+1;
+const markOk=()=>D.mark&&D.pages[D.mark]?D.mark:null;
+function setMark(id){D.mark=id;touch('mark');markUI()}
+function markUI(){const m=markOk(),here=m===cur,b=$('rb');$('mkr').hidden=!here;
+  const lb=here?'책갈피 빼기':m?'책갈피 쪽 펼치기 ('+pageNo(m)+'쪽), 길게 누르면 여기로 옮겨요':'이 쪽에 책갈피 끼우기';
+  b.setAttribute('aria-label',lb);b.title=lb;b.classList.toggle('on',!!m);b.setAttribute('aria-pressed',String(here))}
+function ribTap(){const m=markOk();
+  if(m&&m===cur){setMark(null);toast('책갈피를 뺐어요',()=>setMark(m));return}
+  if(m){const back=cur;go(m);toast('책갈피 쪽: '+pageNo(m)+'쪽',()=>go(back,true),'돌아가기');return}
+  setMark(cur);toast('이 쪽에 책갈피를 끼웠어요',()=>setMark(null))}
+{const b=$('rb');let t=0,long=false;
+  b.addEventListener('pointerdown',()=>{long=false;clearTimeout(t);t=setTimeout(()=>{const m=markOk();if(m===cur)return;long=true;setMark(cur);toast(m?'책갈피를 이 쪽으로 옮겼어요':'이 쪽에 책갈피를 끼웠어요',()=>setMark(m));if(navigator.vibrate)navigator.vibrate(15)},550)});
+  ['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,()=>clearTimeout(t)));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('click',()=>{if(long){long=false;return}ribTap()})}
 function go(id,bottom){commitDraft();cur=id;paint();scroll.scrollTop=bottom?scroll.scrollHeight:0}
 $('prev').onclick=()=>{const ps=pages(),i=ps.findIndex(([id])=>id===cur);if(i>0)go(ps[i-1][0],true)};
 $('next').onclick=()=>{const ps=pages(),i=ps.findIndex(([id])=>id===cur);if(i<ps.length-1)go(ps[i+1][0],true);else{const has=entriesOf(cur).length||draft;if(!has){toast('이 쪽에 먼저 적어 보세요');return}go(newPage());toast('새 쪽을 펼쳤어요');nx.focus()}};
@@ -150,7 +168,7 @@ const GD={tok:null,fid:null,acct:ls.get('in:gacct'),at:0,err:'',busy:null,again:
   async f(url,o={},again=true){const a=GD.tokOk()?GD.tok.a:await GD.token('');const r=await fetch(url,{...o,headers:{Authorization:'Bearer '+a,...(o.headers||{})}});
     if(r.status===401&&again){GD.tok=null;ls.set('bj:gtok',null);return GD.f(url,o,false)}if(!r.ok)throw new Error(r.status+' '+r.statusText);if(r.status===204)return null;return (r.headers.get('content-type')||'').includes('json')?r.json():r.text()},
   async id(){if(GD.fid)return GD.fid;const r=await GD.f('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&q='+encodeURIComponent("name='"+GFILE+"'"));return GD.fid=r.files&&r.files[0]&&r.files[0].id||null},
-  take(r){let ch=false;for(const [c,pre] of [['pages','p/'],['entries','e/']])for(const [id,v] of Object.entries(r[c]||{})){const k=pre+id,ru=(r.u||{})[k]||0;if(!(id in D[c])||ru>(D.u[k]||0)){if(id===draft)continue;D[c][id]=v;D.u[k]=ru;ch=true}}return ch},
+  take(r){let ch=false;for(const [c,pre] of [['pages','p/'],['entries','e/']])for(const [id,v] of Object.entries(r[c]||{})){const k=pre+id,ru=(r.u||{})[k]||0;if(!(id in D[c])||ru>(D.u[k]||0)){if(id===draft)continue;D[c][id]=v;D.u[k]=ru;ch=true}}const mu=(r.u||{}).mark||0;if(mu>(D.u.mark||0)){D.mark=r.mark||null;D.u.mark=mu;ch=true}return ch},
   async sync(){if(GD.busy){GD.again=true;return GD.busy}
     GD.busy=(async()=>{stat();try{if(!GD.acct){const a=await GD.f('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)').catch(()=>null);GD.acct=a&&a.user&&a.user.emailAddress||null;ls.set('in:gacct',GD.acct)}
       const id=await GD.id();if(id){const r=await GD.f('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media');const o=typeof r==='string'?JSON.parse(r||'{}'):r;if(GD.take(o||{})){keep();if(!D.pages[cur])cur=pages().at(-1)[0];paint(true)}}

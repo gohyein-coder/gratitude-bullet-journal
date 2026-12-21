@@ -1,5 +1,5 @@
 /* 아이디어노트 서비스 워커: 앱 설치 + 오프라인 실행 (기록은 기기/드라이브에, 여기엔 화면 파일만) */
-const CACHE = 'idea-v1';
+const CACHE = 'idea-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'paper.webp', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 self.addEventListener('install', (e) => {
