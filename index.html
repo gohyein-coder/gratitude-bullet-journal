@@ -107,7 +107,7 @@ button,input,textarea{font:inherit;color:inherit}button{background:none;border:0
  .case{position:absolute;inset:0}.case .stitch,.front .stitch{inset:calc(5px + env(safe-area-inset-top,0px)) 5px calc(5px + env(safe-area-inset-bottom,0px));width:calc(100% - 10px);height:calc(100% - 10px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
  .bar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:12px 8px 8px;color:var(--onl)}.bar>button{padding:0 6px;min-width:56px}
  .sheet{position:relative;width:100%;max-width:760px;margin:auto;height:100%;border-radius:5px 9px 0 0;overflow:hidden;box-shadow:0 0 0 1px rgb(0 0 0/.3),0 3px 14px rgb(0 0 0/.5);perspective:1500px}
- .spread{display:flex;height:100%;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.spread::-webkit-scrollbar{display:none}
+ .spread{display:flex;height:100%;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.spread.one #R{display:none}.spread::-webkit-scrollbar{display:none}
  .page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;height:100%}
  .sheet::after{content:"";position:absolute;left:0;top:0;width:22px;height:100%;z-index:3;background:linear-gradient(90deg,rgb(0 0 0/.13),transparent);pointer-events:none}
  .in{padding:20px 18px 84px 20px}
@@ -507,7 +507,7 @@ const navB=(a,b,now,go)=>{const f=$('fnav'),t=el('button',{className:'td',onclic
 /* 가상의 쪽 번호. 한 날에 쓴 쪽은 길어도 한 쪽. 목차 0, 퓨처로그 1~, 먼슬리 10~(26년 12월~27년 12월), 데일리로그 그다음, 감사일기 500~, 아이디어 888~ */
 const M0='2026-12',MEND='2027-12',F0='2027-01';
 const mDiff=(a,b)=>{const x=day(a),y=day(b);return (y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth()};
-const DAY0=10+2*(mDiff(M0,MEND)+1);
+const DAY0=10+mDiff(M0,MEND)+1;
 const fCount=()=>{const end=[MEND,addM(today().slice(0,7),6)].sort().at(-1);return Math.max(1,Math.ceil((mDiff(F0,end)+1)/6))};
 const fNow=()=>Math.max(0,Math.min(fCount()-1,Math.floor(mDiff(F0,addM(today().slice(0,7),1))/6)));
 const fMonths=k=>[0,1,2,3,4,5].map(i=>addM(F0,k*6+i));
@@ -520,7 +520,7 @@ const PG={
   day:d=>DAY0+before([...S.logs.keys()].filter(k=>k.length===10&&items(k).length),d),
   thanks:d=>500+before([...S.thanks.keys()].filter(thanksHas),d),
   idea:d=>888+before(ideaDays(),d),
-  month:m=>m>=M0&&m<=MEND?[10+2*mDiff(M0,m),11+2*mDiff(M0,m)]:[null,null],
+  month:m=>{const n=m>=M0&&m<=MEND?10+mDiff(M0,m):null;return wide.matches?[null,n]:[n,null]},
   fut:k=>[1+2*k,2+2*k]};
 function pnUI(){const v=view,n=v==='toc'?[0,null]:v==='day'?[PG.day(date),PG.thanks(date)]:v==='month'?PG.month(month):v==='next'?PG.fut(fi):v==='idea'?[PG.idea(idate),null]:[null,null];
   [$('pnL'),$('pnR')].forEach((e,i)=>{e.hidden=n[i]==null;e.textContent=n[i]??''})}
@@ -538,7 +538,7 @@ toc:{tab:'목차',pages:['목차','기호'],make(){
     list.replaceChildren(
       tr('퓨처로그',1,()=>goFut(fNow())),...Array.from({length:fc},(_,k)=>sr(fRange(k),PG.fut(k)[0],()=>goFut(k))),
       tr('먼슬리',10,()=>goMonth(tm>=M0&&tm<=MEND?tm:M0)),
-      el('div',{className:'mg'},...ms.flatMap((m,i)=>{const b=el('button',{onclick:()=>goMonth(m),'aria-label':mLabel(m)+', '+PG.month(m)[0]+'쪽',className:m===tm?'now':''},(day(m).getMonth()+1)+'월',el('i'),el('span',{className:'p'},PG.month(m)[0]));return i===0||m.endsWith('-01')?[el('span',{className:'y'},day(m).getFullYear()+'년'),b]:[b]})),
+      el('div',{className:'mg'},...ms.flatMap((m,i)=>{const pm=10+mDiff(M0,m),b=el('button',{onclick:()=>goMonth(m),'aria-label':mLabel(m)+', '+pm+'쪽',className:m===tm?'now':''},(day(m).getMonth()+1)+'월',el('i'),el('span',{className:'p'},pm));return i===0||m.endsWith('-01')?[el('span',{className:'y'},day(m).getFullYear()+'년'),b]:[b]})),
       tr('데일리로그',DAY0,()=>goDay(T,0)),sr('오늘',PG.day(T),()=>goDay(T,0),tl),
       tr('감사일기',500,()=>goDay(T,1)),sr('오늘의 감사일기',PG.thanks(T),()=>goDay(T,1)),
       tr('아이디어노트',888,()=>goIdea(T)),sr('오늘',PG.idea(T),()=>goIdea(T),tl));
@@ -579,8 +579,10 @@ day:{tab:'하루',pages:['기록','감사'],make(){
     stat()}}},
 month:{tab:'한 달',pages:['날짜','할 일'],make(){
   const n=el('span',{className:'n'}),w=el('div',{className:'w'}),td=el('button',{className:'td',onclick:()=>goMonth(today().slice(0,7))},'이번 달'),cal=el('ul',{className:'cal'}),log=Log(()=>month),th=el('div',{style:'margin-top:32px'});
-  L.replaceChildren(el('div',{className:'in'},el('header',{className:'hd dt'},n,w,navB('지난달','다음 달',td,d=>goMonth(addM(month,d)))),cal));
-  R.replaceChildren(el('div',{className:'in'},el('header',{className:'hd'},el('h2',null,'이달의 할 일'),el('span',{id:'st',className:'st'})),log.ul,log.form,th));
+  /* 폰에서는 한 달이 한 쪽: 날짜 아래로 할 일과 감사 일기가 이어진다. PC에서는 펼침면 두 면에 나눠 보여 준다 */
+  const todo=[el('header',{className:'hd',style:wide.matches?null:'margin-top:30px'},el('h2',null,'이달의 할 일'),el('span',{id:'st',className:'st'})),log.ul,log.form,th];
+  L.replaceChildren(el('div',{className:'in'},el('header',{className:'hd dt'},n,w,navB('지난달','다음 달',td,d=>goMonth(addM(month,d)))),cal,...(wide.matches?[]:todo)));
+  R.replaceChildren(...(wide.matches?[el('div',{className:'in'},...todo)]:[]));
   let first=true;
   return()=>{const m=day(month),T=today(),last=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();n.textContent=(m.getMonth()+1)+'월';w.replaceChildren(el('span',null,m.getFullYear()+'년'));td.hidden=month===T.slice(0,7);
     const has=s=>{const t=S.thanks.get(s);return t&&((t.title||'').trim()||(t.body||'').trim())?t:null},got=[];
@@ -657,7 +659,7 @@ function ribBtn(b){let t=0,long=false;
   ['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,()=>clearTimeout(t)));
   b.addEventListener('contextmenu',e=>e.preventDefault());
   b.addEventListener('click',()=>{if(long){long=false;return}ribTap()});return b}
-function tabs(){for(const b of $('tabs').children)b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');const p=V[view].pages;$('pg0').textContent=p[0];$('pg1').textContent=p[1]}
+function tabs(){for(const b of $('tabs').children)b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');const p=V[view].pages,one=view==='month'&&!wide.matches;$('pg0').textContent=one?'한 달':p[0];$('pg1').textContent=p[1];$('pg1').hidden=one;$('spread').classList.toggle('one',one)}
 function toSide(n,smooth){side=n;press();if(!wide.matches)$('spread').scrollTo({left:n*$('spread').clientWidth,behavior:smooth&&!calm.matches?'smooth':'instant'})}
 const press=()=>{$('sheet').dataset.side=side;$('pg0').setAttribute('aria-pressed',String(side===0));$('pg1').setAttribute('aria-pressed',String(side===1))};
 function flip(dir){if(calm.matches||!opened||!dir)return;document.querySelectorAll('.leaf').forEach(n=>n.remove());const n=el('div',{className:'leaf'});$('sheet').append(n);
@@ -669,11 +671,11 @@ function goTab(v){if(v==='day'&&view==='day'&&opened){goDay(today(),0);return}co
 function goDay(d,pg){const dir=view==='day'?Math.sign(d<date?-1:d>date?1:0):-1,keepSide=pg??(view==='day'?side:0);if(view==='day')L.scrollTop=R.scrollTop=0;date=d;show('day',keepSide,dir)}
 function goFut(k,pg){k=Math.max(0,Math.min(fCount()-1,k));const dir=view==='next'?Math.sign(k-fi):1;cur=null;fi=k;show('next',pg??(view==='next'?side:0),dir)}
 function goIdea(d,pg){const dir=view==='idea'?Math.sign(d<idate?-1:d>idate?1:0):1;if(view==='idea')L.scrollTop=R.scrollTop=0;idate=d;show('idea',pg??(view==='idea'?side:0),dir)}
-function goMonth(m,pg){const dir=view==='month'?(m<month?-1:m>month?1:0):1;if(view==='month')cur=null;month=m;show('month',pg??(view==='month'?side:0),dir)}
+function goMonth(m,pg){const dir=view==='month'?(m<month?-1:m>month?1:0):1;if(view==='month')cur=null;month=m;show('month',wide.matches?pg??(view==='month'?side:0):0,dir)}
 $('tabs').append(...ord.filter(v=>v!=='idea').map(v=>el('button',{'data-v':v,onclick:()=>goTab(v)},V[v].tab)));
 $('pg0').onclick=()=>toSide(0,true);$('pg1').onclick=()=>toSide(1,true);ribBtn($('ribbon'));
 let sc;$('spread').addEventListener('scroll',()=>{clearTimeout(sc);sc=setTimeout(()=>{if(wide.matches)return;const n=Math.round($('spread').scrollLeft/$('spread').clientWidth);if(n!==side){side=n;press()}},60)},{passive:true});
-wide.addEventListener('change',()=>toSide(side));addEventListener('resize',()=>{if(!wide.matches)$('spread').scrollLeft=side*$('spread').clientWidth});
+wide.addEventListener('change',()=>{if(view==='month'){cur=null;show('month',0)}else toSide(side)});addEventListener('resize',()=>{if(!wide.matches)$('spread').scrollLeft=side*$('spread').clientWidth});
 
 /* 표지 */
 let ct;function cover(on,quick){opened=on;clearTimeout(ct);$('toast').hidden=true;const b=$('book'),ms=quick||calm.matches?0:1120;
