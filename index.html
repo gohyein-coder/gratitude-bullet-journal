@@ -173,6 +173,8 @@ button,input,textarea{font:inherit;color:inherit}button{background:none;border:0
 .ihit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;width:100%;text-align:left;padding:4px 2px}.ihit:hover{background:var(--wash)}
 .ihit span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:calc(15px*var(--k))/1.500 var(--jot)}
 .hd.mst{position:sticky;top:0;z-index:2;margin-top:-10px;padding-top:10px;padding-bottom:6px;margin-bottom:6px;background:url(paper.webp),var(--paper);box-shadow:0 1px 0 var(--rule)}
+/* 한 달 쪽 할 일: 촘촘하게 */
+.log.mlog li{line-height:calc(20px*var(--z,1))}.log.mlog .x{min-height:26px;padding:3px 4px}.log.mlog .g,.log.mlog .h{height:26px}
 .fnav{display:none}.nav{display:flex;align-items:center}.nav button{min-width:44px;height:44px;display:grid;place-items:center;border-radius:50%}.nav button:hover{background:var(--wash)}.nav svg{width:24px;height:24px}.nav .td{padding:0 10px;border-radius:9px;color:var(--red);font-weight:700}
 .red{color:var(--red)}
 h3{font-size:17px;font-weight:700;margin:26px 0 6px}h3:first-child{margin-top:0}
@@ -582,7 +584,7 @@ day:{tab:'하루',pages:['기록','감사'],make(){
     ask.replaceChildren(...(on?[0,1,2].map(i=>{const s=ASK[(((base+i)%ASK.length)+ASK.length)%ASK.length];return el('button',{className:'lk q',onclick:()=>{askOpen=false;drop(s,true)}},s)}):[]),el('button',{className:'lk',onclick:()=>{if(on)askN++;askOpen=true;paint()}},on?'다른 글감 보기':'글감 보기'));
     stat()}}},
 month:{tab:'한 달',pages:['날짜','할 일'],make(){
-  const n=el('span',{className:'n'}),w=el('div',{className:'w'}),td=el('button',{className:'td',onclick:()=>goMonth(today().slice(0,7))},'이번 달'),cal=el('ul',{className:'cal'}),log=Log(()=>month),th=el('div',{style:'margin-top:32px'});log.ul.style.setProperty('--mz','.94');log.form.style.setProperty('--mz','.94');
+  const n=el('span',{className:'n'}),w=el('div',{className:'w'}),td=el('button',{className:'td',onclick:()=>goMonth(today().slice(0,7))},'이번 달'),cal=el('ul',{className:'cal'}),log=Log(()=>month),th=el('div',{style:'margin-top:32px'});log.ul.style.setProperty('--mz','.882');log.form.style.setProperty('--mz','.882');log.ul.classList.add('mlog');
   /* 폰에서는 한 달이 한 쪽: 날짜 아래로 할 일과 감사 일기가 이어진다. PC에서는 펼침면 두 면에 나눠 보여 준다 */
   const todo=[el('header',{className:'hd',style:wide.matches?null:'margin-top:30px'},el('h2',null,'이달의 할 일'),el('span',{id:'st',className:'st'})),log.ul,log.form,th];
   L.replaceChildren(el('div',{className:'in'},el('header',{className:'hd dt mst'},n,w,navB('지난달','다음 달',td,d=>goMonth(addM(month,d)))),cal,...(wide.matches?[]:todo)));
