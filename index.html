@@ -113,7 +113,7 @@ button,input,textarea{font:inherit;color:inherit}button{background:none;border:0
  .in{padding:20px 18px 84px 20px}
  .hd.dt .nav{display:none}
  .fnav:not([hidden]){position:absolute;left:12px;bottom:12px;z-index:4;display:flex;align-items:center;gap:2px;padding:3px;border-radius:26px;background:color-mix(in srgb,var(--paper),var(--ink) 7%);box-shadow:0 0 0 1px var(--rule),0 4px 14px rgb(0 0 0/.28)}
- .fnav button{min-width:48px;height:48px;display:grid;place-items:center;border-radius:24px;color:var(--ink)}.fnav button:active{background:var(--wash)}.fnav svg{width:26px;height:26px}.fnav .td{padding:0 12px;color:var(--red);font-weight:700}
+ .fnav button{min-width:48px;height:48px;display:grid;place-items:center;border-radius:24px;color:var(--ink)}.fnav button:active{background:var(--wash)}.fnav svg{width:26px;height:26px}.fnav .tdi{color:var(--red)}.fnav .tdi svg{width:24px;height:24px}.fnav .tdi:disabled{color:var(--soft);opacity:.35}
  .sheet[data-side="0"] #pnR,.sheet[data-side="1"] #pnL{display:none}
  body:has(.fnav:not([hidden])) #toast{bottom:calc(152px + env(safe-area-inset-bottom,0px))}
  body:has(.page input:focus,.page textarea:focus) .fnav{display:none}.ask .q+.q{display:none}
@@ -500,9 +500,12 @@ const ASK=['오늘 누구 덕분에 조금 수월했나요?','당연하게 여�
 /* 펼침면 */
 let view='toc',fi=0,idate=today(),date=today(),month=today().slice(0,7),side=0,q='',qk='all',askN=0,askOpen=null,more=20,cur=null,opened=false,seenToday=today();
 const L=$('L'),R=$('R');
-const navB=(a,b,now,go)=>{const f=$('fnav'),t=el('button',{className:'td',onclick:()=>now.click()},now.textContent==='지금'?'지금':'오늘');
-  f.replaceChildren(el('button',{'aria-label':a,title:a,onclick:()=>go(-1)},chev(-1)),t,el('button',{'aria-label':b,title:b,onclick:()=>go(1)},chev(1)),ribBtn(el('button',{className:'rb'},svg([],'M7 3.5h10v17l-5-4.200-5 4.200z'))));f.hidden=false;
-  new MutationObserver(()=>t.hidden=now.hidden).observe(now,{attributes:true,attributeFilter:['hidden']});t.hidden=now.hidden;
+const navB=(a,b,now,go)=>{const f=$('fnav'),lb=now.textContent,t=el('button',{className:'tdi','aria-label':lb+'로 가기',title:lb+'로 가기',onclick:()=>now.click()});
+  /* 오늘로 가는 단추: 글자 대신 달력에 점 하나. 늘 같은 자리에 있고, 이미 오늘이면 흐리게만 */
+  t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.6"/><path d="M4 10h16M8.5 3.5v3.6M15.5 3.5v3.6"/><circle cx="12" cy="15" r="2.3" fill="currentColor" stroke="none"/></svg>';
+  f.replaceChildren(t,el('button',{'aria-label':a,title:a,onclick:()=>go(-1)},chev(-1)),el('button',{'aria-label':b,title:b,onclick:()=>go(1)},chev(1)),ribBtn(el('button',{className:'rb'},svg([],'M7 3.5h10v17l-5-4.200-5 4.200z'))));f.hidden=false;
+  const sync=()=>{t.disabled=now.hidden;t.setAttribute('aria-disabled',String(now.hidden))};
+  new MutationObserver(sync).observe(now,{attributes:true,attributeFilter:['hidden']});sync();
   return el('div',{className:'nav'},el('button',{'aria-label':a,title:a,onclick:()=>go(-1)},chev(-1)),now,el('button',{'aria-label':b,title:b,onclick:()=>go(1)},chev(1)))};
 /* 가상의 쪽 번호. 한 날에 쓴 쪽은 길어도 한 쪽. 목차 0, 퓨처로그 1~, 먼슬리 10~(26년 12월~27년 12월), 데일리로그 그다음, 감사일기 500~, 아이디어 888~ */
 const M0='2026-12',MEND='2027-12',F0='2027-01';
