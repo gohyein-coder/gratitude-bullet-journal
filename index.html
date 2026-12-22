@@ -395,8 +395,8 @@ hb.onpointerdown=hb.onmousedown=e=>e.preventDefault();
 hb.onclick=()=>{const t=hlT;if(!t||!t.isConnected)return;if(document.activeElement!==t){t.focus({preventScroll:true});t.setSelectionRange(hlS[0],hlS[1])}hlToggle(t);hlShow()};
 function addItem(id,t,x,extra){const k=uid8();put(id,k,{t,x,s:0,p:false,h:false,o:Date.now(),...extra});return k}
 function move(from,it,to,quiet,extra){const {id,...d}=it,k=addItem(to,d.t,d.x,{p:!!d.p,h:!!d.h,from,...extra});
-  put(from,id,{s:to.length===10&&to<=addD(today(),1)&&!(from.length===10&&to<from)?'>':'<',to});
-  const un=()=>{put(from,id,{s:0,to:''});save('logs',to,{items:{[k]:null}});paint()};
+  put(from,id,{s:to.length===10&&to<=addD(today(),1)&&!(from.length===10&&to<from)?'>':'<',to,tk:k});
+  const un=()=>{put(from,id,{s:0,to:'',tk:''});save('logs',to,{items:{[k]:null}});paint()};
   if(!quiet)toast(dLabel(to)+'로 옮겼어요',un);return un}
 /* 상위 기록을 옮기면 아직 열린 하위 기록도 같은 층위 그대로 따라간다 */
 function moveTree(from,it,to){const list=items(from),j=list.findIndex(x=>x.id===it.id);
@@ -406,9 +406,11 @@ function moveTree(from,it,to){const list=items(from),j=list.findIndex(x=>x.id===
 /* 옮김·날짜 정함을 취소: 원래 자리에서 다시 열고, 옮겨 간 사본(아직 손대지 않은 것)은 지운다 */
 function unmove(from,it){const list=items(from),j=list.findIndex(x=>x.id===it.id);
   const grp=j<0?[it]:subtree(list,j).filter((x,q)=>!q||(x.s===it.s&&x.to===it.to));
-  for(const x of grp){const m=(S.logs.get(x.to)||{}).items||{};
-    for(const [k,v] of Object.entries(m))if(isO(v)&&v.from===from&&v.x===x.x&&v.t===x.t&&!v.s)save('logs',x.to,{items:{[k]:null}});
-    put(from,x.id,{s:0,to:''})}
+  /* 옮겨 간 사본: 기억해 둔 키로 찾고(글을 고쳤어도), 사본을 또 옮겼으면 그 다음 사본까지 따라가 지운다. 완료한 사본은 남긴다 */
+  const kill=(src,x,n=0)=>{const m=(S.logs.get(x.to)||{}).items||{};
+    const ks=x.tk&&isO(m[x.tk])?[x.tk]:Object.keys(m).filter(k=>isO(m[k])&&m[k].from===src&&m[k].x===x.x&&m[k].t===x.t);
+    for(const k of ks){const v=m[k];if(v.s==='x')continue;if((v.s==='>'||v.s==='<')&&v.to&&n<20)kill(x.to,v,n+1);save('logs',x.to,{items:{[k]:null}})}};
+  for(const x of grp){kill(from,x);put(from,x.id,{s:0,to:'',tk:''})}
   toast(it.s==='<'?'날짜를 취소했어요':'옮김을 취소했어요')}
 function mark(i,just){const n=i.s==='x'?svg(i.t,...CROSS):i.s==='>'?svg('gt'):i.s==='<'?svg('lt'):svg(i.t);if(just)n.classList.add('just');return n}
 
