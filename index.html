@@ -395,7 +395,7 @@ hb.onpointerdown=hb.onmousedown=e=>e.preventDefault();
 hb.onclick=()=>{const t=hlT;if(!t||!t.isConnected)return;if(document.activeElement!==t){t.focus({preventScroll:true});t.setSelectionRange(hlS[0],hlS[1])}hlToggle(t);hlShow()};
 function addItem(id,t,x,extra){const k=uid8();put(id,k,{t,x,s:0,p:false,h:false,o:Date.now(),...extra});return k}
 function move(from,it,to,quiet,extra){const {id,...d}=it,k=addItem(to,d.t,d.x,{p:!!d.p,h:!!d.h,from,...extra});
-  put(from,id,{s:to.length===10&&to<=addD(today(),1)?'>':'<',to});
+  put(from,id,{s:to.length===10&&to<=addD(today(),1)&&!(from.length===10&&to<from)?'>':'<',to});
   const un=()=>{put(from,id,{s:0,to:''});save('logs',to,{items:{[k]:null}});paint()};
   if(!quiet)toast(dLabel(to)+'로 옮겼어요',un);return un}
 /* 상위 기록을 옮기면 아직 열린 하위 기록도 같은 층위 그대로 따라간다 */
